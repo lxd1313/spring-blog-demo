@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - Spring Blog</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='Arial,sans-serif' font-weight='700' fill='%23ffffff'%3EB%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <main class="auth-page">
+        <section class="auth-card" aria-labelledby="loginHeading">
+            <header class="auth-header">
+                <div class="auth-logo" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                        <path d="M2 2l7.586 7.586"></path>
+                        <circle cx="11" cy="11" r="2"></circle>
+                    </svg>
+                </div>
+                <h1 id="loginHeading" class="auth-title">欢迎回到 Spring Blog</h1>
+                <p class="auth-subtitle">登录您的账号，继续阅读与技术创作</p>
+            </header>
+
+            <div id="formAlert" class="auth-alert hidden" role="alert"></div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="userName">用户名</label>
+                    <input
+                        id="userName"
+                        name="userName"
+                        type="text"
+                        class="form-control"
+                        placeholder="请输入用户名"
+                        autocomplete="username"
+                        maxlength="32"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">密码</label>
+                    <div class="password-wrapper">
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            class="form-control"
+                            placeholder="请输入登录密码"
+                            autocomplete="current-password"
+                            maxlength="64"
+                            required
+                        >
+                        <button
+                            id="togglePasswordBtn"
+                            type="button"
+                            class="password-toggle"
+                            title="显示或隐藏密码"
+                            aria-label="显示或隐藏密码"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="captchaCode">
+                        <span>图形验证码</span>
+                        <span class="form-label-optional">点击图片可刷新</span>
+                    </label>
+                    <div class="captcha-row">
+                        <input
+                            id="captchaCode"
+                            name="captchaCode"
+                            type="text"
+                            class="form-control"
+                            placeholder="4 位验证码"
+                            autocomplete="off"
+                            maxlength="4"
+                            required
+                        >
+                        <div
+                            id="captchaBox"
+                            class="captcha-box"
+                            role="button"
+                            tabindex="0"
+                            title="点击刷新验证码"
+                            aria-label="点击刷新图形验证码"
+                        >
+                            <span class="captcha-placeholder">加载中...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="submitBtn" type="submit" class="btn btn-primary btn-lg btn-block">
+                    立即登录
+                </button>
+            </form>
+
+            <footer class="auth-footer">
+                还没有账号？<a href="/register.html">立即注册</a>
+            </footer>
+        </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script>
+        /**
+         * 登录页面交互逻辑
+         * 支持图形验证码加载与点击刷新、表单校验、登录态持久化与失败自动刷新验证码
+         */
+        (function () {
+            'use strict';
+
+            // 若本地已持有有效 Token，直接跳转博客列表页
+            if (BlogAPI.isLoggedIn()) {
+                window.location.replace('/blog_list.html');
+                return;
+            }
+
+            const loginForm = document.getElementById('loginForm');
+            const userNameInput = document.getElementById('userName');
+            const passwordInput = document.getElementById('password');
+            const captchaCodeInput = document.getElementById('captchaCode');
+            const captchaBox = document.getElementById('captchaBox');
+            const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const formAlert = document.getElementById('formAlert');
+
+            /** 当前验证码唯一标识，提交登录时随表单一起发送 */
+            let currentCaptchaKey = '';
+            /** 防止重复点击刷新验证码 */
+            let isLoadingCaptcha = false;
+
+            /**
+             * 在表单顶部显示或清除错误提示（使用 textContent 防止 XSS）
+             *
+             * @param {string} message 错误提示文案，为空时隐藏
+             */
+            function setFormError(message) {
+                if (!message) {
+                    formAlert.textContent = '';
+                    formAlert.classList.add('hidden');
+                } else {
+                    formAlert.textContent = message;
+                    formAlert.classList.remove('hidden');
+                }
+            }
+
+            /**
+             * 向后端请求新的 4 位图形验证码并渲染到图片容器
+             */
+            async function loadCaptcha() {
+                if (isLoadingCaptcha) {
+                    return;
+                }
+                isLoadingCaptcha = true;
+                currentCaptchaKey = '';
+                captchaBox.textContent = '';
+
+                const loadingSpan = document.createElement('span');
+                loadingSpan.className = 'captcha-placeholder';
+                loadingSpan.textContent = '加载中...';
+                captchaBox.appendChild(loadingSpan);
+
+                try {
+                    const data = await BlogAPI.getCaptcha();
+                    if (!data || !data.captchaKey || !data.imageBase64) {
+                        throw new Error('验证码数据格式异常');
+                    }
+                    currentCaptchaKey = data.captchaKey;
+
+                    captchaBox.textContent = '';
+                    const img = document.createElement('img');
+                    img.alt = '图形验证码，点击刷新';
+                    // 仅允许 data:image/ 协议的 Base64 图片源
+                    if (/^data:image\//i.test(data.imageBase64)) {
+                        img.src = data.imageBase64;
+                    } else {
+                        img.src = 'data:image/png;base64,' + data.imageBase64;
+                    }
+                    captchaBox.appendChild(img);
+                } catch (err) {
+                    captchaBox.textContent = '';
+                    const retrySpan = document.createElement('span');
+                    retrySpan.className = 'captcha-placeholder';
+                    retrySpan.textContent = '点击重试';
+                    captchaBox.appendChild(retrySpan);
+                    BlogAPI.showToast(err.message || '验证码加载失败，请点击重试', 'error');
+                } finally {
+                    isLoadingCaptcha = false;
+                }
+            }
+
+            // 密码可见性切换
+            togglePasswordBtn.addEventListener('click', function () {
+                const isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+                togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
+            });
+
+            // 点击或键盘回车刷新验证码
+            captchaBox.addEventListener('click', function () {
+                captchaCodeInput.value = '';
+                loadCaptcha();
+            });
+            captchaBox.addEventListener('keydown', function (evt) {
+                if (evt.key === 'Enter' || evt.key === ' ') {
+                    evt.preventDefault();
+                    captchaCodeInput.value = '';
+                    loadCaptcha();
+                }
+            });
+
+            // 监听登录表单提交
+            loginForm.addEventListener('submit', async function (evt) {
+                evt.preventDefault();
+                setFormError('');
+
+                const userName = userNameInput.value.trim();
+                const password = passwordInput.value;
+                const captchaCode = captchaCodeInput.value.trim();
+
+                if (!userName) {
+                    setFormError('请输入用户名');
+                    userNameInput.focus();
+                    return;
+                }
+                if (!password) {
+                    setFormError('请输入密码');
+                    passwordInput.focus();
+                    return;
+                }
+                if (!captchaCode || captchaCode.length !== 4) {
+                    setFormError('请输入 4 位图形验证码');
+                    captchaCodeInput.focus();
+                    return;
+                }
+                if (!currentCaptchaKey) {
+                    setFormError('验证码尚未就绪，请点击图片刷新后重试');
+                    loadCaptcha();
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = '登录中...';
+
+                try {
+                    const result = await BlogAPI.login({
+                        userName: userName,
+                        password: password,
+                        captchaKey: currentCaptchaKey,
+                        captchaCode: captchaCode
+                    });
+
+                    if (!result || !result.token) {
+                        throw new Error('登录响应缺少凭证信息');
+                    }
+
+                    // 持久化登录态（Token 与脱敏后的 userInfo）
+                    BlogAPI.setToken(result.token);
+                    if (result.userInfo) {
+                        BlogAPI.setUserInfo(result.userInfo);
+                    }
+
+                    BlogAPI.showToast('登录成功，正在进入博客...', 'success', 1500);
+                    setTimeout(function () {
+                        window.location.replace('/blog_list.html');
+                    }, 350);
+                } catch (err) {
+                    // 登录失败自动刷新验证码并清空输入，防止失效验证码重复提交
+                    setFormError(err.message || '登录失败，请检查账号、密码与验证码');
+                    captchaCodeInput.value = '';
+                    loadCaptcha();
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '立即登录';
+                }
+            });
+
+            // 若从注册页跳转并带有 userName 参数，自动回填用户名提升体验
+            const presetUserName = BlogAPI.getQueryParam('userName');
+            if (presetUserName) {
+                userNameInput.value = presetUserName;
+                passwordInput.focus();
+            } else {
+                userNameInput.focus();
+            }
+
+            // 页面初始化时加载首批图形验证码
+            loadCaptcha();
+        })();
+    </script>
+</body>
+</html>

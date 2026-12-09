@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博客列表 - Spring Blog</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='Arial,sans-serif' font-weight='700' fill='%23ffffff'%3EB%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- 统一顶部导航栏 -->
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a class="brand" href="/blog_list.html">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                    </svg>
+                </span>
+                <span class="brand-text">Spring Blog</span>
+            </a>
+
+            <nav class="nav-links" aria-label="主导航">
+                <a class="nav-link active" href="/blog_list.html">博客列表</a>
+                <a class="nav-link" href="/blog_edit.html">写博客</a>
+                <button id="logoutBtn" type="button" class="nav-link nav-logout">退出登录</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 双栏主体区域：左侧固定用户卡片 + 右侧博客卡片流 -->
+    <div class="page-container">
+        <aside class="sidebar" aria-label="当前登录用户信息">
+            <section id="userCard" class="card user-card">
+                <div class="skeleton-line title" style="margin: 0 auto 14px;"></div>
+                <div class="skeleton-line short" style="margin: 0 auto 18px;"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+            </section>
+        </aside>
+
+        <main class="main-content">
+            <div class="list-toolbar">
+                <div class="list-heading">
+                    <h1>全部文章</h1>
+                    <span id="blogCountBadge" class="badge badge-muted">加载中</span>
+                </div>
+
+                <div class="list-actions">
+                    <div class="search-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input
+                            id="searchInput"
+                            type="search"
+                            class="search-input"
+                            placeholder="筛选标题、摘要或作者..."
+                            aria-label="筛选博客"
+                        >
+                    </div>
+                    <a class="btn btn-primary" href="/blog_edit.html">写博客</a>
+                </div>
+            </div>
+
+            <div id="blogListContainer" class="blog-list" aria-live="polite">
+                <!-- 加载骨架屏占位 -->
+                <div class="skeleton-card">
+                    <div class="skeleton-line title"></div>
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line medium"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-line title"></div>
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line medium"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+        /**
+         * 博客列表页交互逻辑
+         * 负责鉴权检查、左侧用户卡片实时刷新、博客卡片流安全渲染与关键词筛选
+         */
+        (function () {
+            'use strict';
+
+            // 页面访问前先检查登录态
+            if (!BlogAPI.requireAuth()) {
+                return;
+            }
+
+            const userCardEl = document.getElementById('userCard');
+            const blogListContainer = document.getElementById('blogListContainer');
+            const blogCountBadge = document.getElementById('blogCountBadge');
+            const searchInput = document.getElementById('searchInput');
+
+            /** 缓存后端返回的全部博客数据，用于前端即时关键词筛选 */
+            let allBlogs = [];
+
+            /**
+             * 创建单张博客列表卡片 DOM（严格使用 textContent 渲染防 XSS）
+             *
+             * @param {Object} blog 后端返回的博客对象
+             * @returns {HTMLElement} 卡片 article 元素
+             */
+            function createBlogCardElement(blog) {
+                const card = document.createElement('article');
+                card.className = 'blog-card';
+
+                const detailUrl = '/blog_detail.html?blogId=' + encodeURIComponent(blog.id);
+
+                // 卡片头部：标题与本人发布徽章
+                const header = document.createElement('div');
+                header.className = 'blog-card-header';
+
+                const titleHeading = document.createElement('h2');
+                titleHeading.className = 'blog-card-title';
+                const titleLink = document.createElement('a');
+                titleLink.href = detailUrl;
+                titleLink.textContent = blog.title || '无标题文章';
+                titleHeading.appendChild(titleLink);
+                header.appendChild(titleHeading);
+
+                if (blog.isOwner === true) {
+                    const ownerTag = document.createElement('span');
+                    ownerTag.className = 'badge badge-primary';
+                    ownerTag.textContent = '我的文章';
+                    header.appendChild(ownerTag);
+                }
+                card.appendChild(header);
+
+                // 元信息行：作者、更新时间、评论数
+                const metaRow = document.createElement('div');
+                metaRow.className = 'blog-card-meta';
+
+                const authorMeta = document.createElement('span');
+                authorMeta.className = 'meta-item';
+                authorMeta.textContent = '作者：' + (blog.authorName || '匿名用户');
+
+                const timeMeta = document.createElement('span');
+                timeMeta.className = 'meta-item';
+                timeMeta.textContent = '更新于：' + BlogAPI.formatDateTime(blog.updateTime || blog.createTime);
+
+                const commentMeta = document.createElement('span');
+                commentMeta.className = 'meta-item';
+                commentMeta.textContent = '评论 ' + String(blog.commentCount ?? 0);
+
+                metaRow.appendChild(authorMeta);
+                metaRow.appendChild(timeMeta);
+                metaRow.appendChild(commentMeta);
+                card.appendChild(metaRow);
+
+                // 摘要内容
+                const summaryEl = document.createElement('p');
+                summaryEl.className = 'blog-card-summary';
+                summaryEl.textContent = blog.summary || '暂无正文摘要，点击阅读全文查看详细内容。';
+                card.appendChild(summaryEl);
+
+                // 卡片底部：评论数高亮与阅读全文入口
+                const footer = document.createElement('div');
+                footer.className = 'blog-card-footer';
+
+                const footerLeft = document.createElement('span');
+                footerLeft.className = 'meta-item';
+                footerLeft.style.fontSize = '0.8rem';
+                footerLeft.style.color = 'var(--text-light)';
+                footerLeft.textContent = '文章 #' + String(blog.id);
+
+                const readMoreLink = document.createElement('a');
+                readMoreLink.className = 'read-more-link';
+                readMoreLink.href = detailUrl;
+                readMoreLink.textContent = '阅读全文 →';
+
+                footer.appendChild(footerLeft);
+                footer.appendChild(readMoreLink);
+                card.appendChild(footer);
+
+                return card;
+            }
+
+            /**
+             * 渲染空状态或错误状态提示面板
+             *
+             * @param {string} title 标题
+             * @param {string} description 说明文案
+             * @param {Object} [action] 可选操作按钮 { label, href, onClick }
+             */
+            function renderStateBox(title, description, action) {
+                blogListContainer.textContent = '';
+
+                const box = document.createElement('div');
+                box.className = 'state-box';
+
+                const h3 = document.createElement('h3');
+                h3.textContent = title;
+                box.appendChild(h3);
+
+                const p = document.createElement('p');
+                p.textContent = description;
+                box.appendChild(p);
+
+                if (action) {
+                    if (action.href) {
+                        const linkBtn = document.createElement('a');
+                        linkBtn.className = 'btn btn-primary btn-sm';
+                        linkBtn.href = action.href;
+                        linkBtn.textContent = action.label;
+                        box.appendChild(linkBtn);
+                    } else if (typeof action.onClick === 'function') {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'btn btn-secondary btn-sm';
+                        btn.textContent = action.label;
+                        btn.addEventListener('click', action.onClick);
+                        box.appendChild(btn);
+                    }
+                }
+
+                blogListContainer.appendChild(box);
+            }
+
+            /**
+             * 根据关键词过滤并渲染博客列表
+             */
+            function renderFilteredBlogs() {
+                const keyword = searchInput.value.trim().toLowerCase();
+                const filtered = keyword
+                    ? allBlogs.filter(function (item) {
+                        const title = String(item.title || '').toLowerCase();
+                        const summary = String(item.summary || '').toLowerCase();
+                        const author = String(item.authorName || '').toLowerCase();
+                        return title.includes(keyword) || summary.includes(keyword) || author.includes(keyword);
+                    })
+                    : allBlogs;
+
+                blogCountBadge.textContent = keyword
+                    ? '匹配 ' + filtered.length + ' / 共 ' + allBlogs.length + ' 篇'
+                    : '共 ' + allBlogs.length + ' 篇';
+
+                if (allBlogs.length === 0) {
+                    renderStateBox(
+                        '还没有任何博客文章',
+                        '成为第一个分享技术笔记的作者吧，支持完整的 Markdown 写作与实时预览。',
+                        { label: '去写第一篇博客', href: '/blog_edit.html' }
+                    );
+                    return;
+                }
+
+                if (filtered.length === 0) {
+                    renderStateBox(
+                        '未找到匹配的文章',
+                        '尝试换个关键词搜索，或者清空筛选条件查看全部博客。',
+                        {
+                            label: '清空筛选',
+                            onClick: function () {
+                                searchInput.value = '';
+                                renderFilteredBlogs();
+                                searchInput.focus();
+                            }
+                        }
+                    );
+                    return;
+                }
+
+                blogListContainer.textContent = '';
+                const fragment = document.createDocumentFragment();
+                filtered.forEach(function (blog) {
+                    fragment.appendChild(createBlogCardElement(blog));
+                });
+                blogListContainer.appendChild(fragment);
+            }
+
+            /**
+             * 从后端拉取博客列表数据
+             */
+            async function loadBlogList() {
+                try {
+                    const list = await BlogAPI.getBlogList();
+                    allBlogs = Array.isArray(list) ? list : [];
+                    renderFilteredBlogs();
+                } catch (err) {
+                    if (err.code === 401) {
+                        return;
+                    }
+                    blogCountBadge.textContent = '加载失败';
+                    BlogAPI.showToast(err.message || '加载博客列表失败', 'error');
+                    renderStateBox(
+                        '博客列表加载失败',
+                        err.message || '请求接口时发生异常，请稍后重试。',
+                        {
+                            label: '重新加载',
+                            onClick: loadBlogList
+                        }
+                    );
+                }
+            }
+
+            // 绑定退出登录与搜索筛选事件
+            BlogAPI.bindLogoutButton('logoutBtn');
+            searchInput.addEventListener('input', renderFilteredBlogs);
+
+            // 并行刷新当前登录用户资料卡与博客列表
+            BlogAPI.loadCurrentUserCard(userCardEl);
+            loadBlogList();
+        })();
+    </script>
+</body>
+</html>

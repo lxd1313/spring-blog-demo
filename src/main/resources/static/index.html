@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正在进入 - Spring Blog</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='Arial,sans-serif' font-weight='700' fill='%23ffffff'%3EB%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <main class="landing-loader" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>正在检查登录状态并跳转...</span>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script>
+        /**
+         * 首页路由分发：
+         * 检测到本地 localStorage 存在登录 Token 则跳转博客列表页，否则跳转登录页
+         */
+        (function () {
+            'use strict';
+            if (window.BlogAPI && window.BlogAPI.isLoggedIn()) {
+                window.location.replace('/blog_list.html');
+            } else {
+                window.location.replace('/login.html');
+            }
+        })();
+    </script>
+</body>
+</html>

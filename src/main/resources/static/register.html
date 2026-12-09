@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册账号 - Spring Blog</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='Arial,sans-serif' font-weight='700' fill='%23ffffff'%3EB%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <main class="auth-page">
+        <section class="auth-card" aria-labelledby="registerHeading">
+            <header class="auth-header">
+                <div class="auth-logo" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                </div>
+                <h1 id="registerHeading" class="auth-title">创建您的博客账号</h1>
+                <p class="auth-subtitle">记录技术思考，分享每一次成长</p>
+            </header>
+
+            <div id="formAlert" class="auth-alert hidden" role="alert"></div>
+
+            <form id="registerForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="userName">用户名</label>
+                    <input
+                        id="userName"
+                        name="userName"
+                        type="text"
+                        class="form-control"
+                        placeholder="请输入 2-32 位用户名"
+                        autocomplete="username"
+                        minlength="2"
+                        maxlength="32"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">密码</label>
+                    <div class="password-wrapper">
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            class="form-control"
+                            placeholder="请输入 4-64 位密码"
+                            autocomplete="new-password"
+                            minlength="4"
+                            maxlength="64"
+                            required
+                        >
+                        <button
+                            id="togglePasswordBtn"
+                            type="button"
+                            class="password-toggle"
+                            title="显示或隐藏密码"
+                            aria-label="显示或隐藏密码"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">确认密码</label>
+                    <input
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        type="password"
+                        class="form-control"
+                        placeholder="请再次输入密码"
+                        autocomplete="new-password"
+                        minlength="4"
+                        maxlength="64"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="githubUrl">
+                        <span>GitHub 主页链接</span>
+                        <span class="form-label-optional">选填</span>
+                    </label>
+                    <input
+                        id="githubUrl"
+                        name="githubUrl"
+                        type="url"
+                        class="form-control"
+                        placeholder="https://github.com/your-username"
+                        maxlength="255"
+                    >
+                    <div class="form-hint">若填写，须以 http:// 或 https:// 开头</div>
+                </div>
+
+                <button id="submitBtn" type="submit" class="btn btn-primary btn-lg btn-block">
+                    完成注册
+                </button>
+            </form>
+
+            <footer class="auth-footer">
+                已有账号？<a href="/login.html">返回登录</a>
+            </footer>
+        </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script>
+        /**
+         * 用户注册页面交互逻辑
+         * 包含用户名长度、密码长度、两次密码一致性及 GitHub 外链协议前端校验
+         */
+        (function () {
+            'use strict';
+
+            const registerForm = document.getElementById('registerForm');
+            const userNameInput = document.getElementById('userName');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const githubUrlInput = document.getElementById('githubUrl');
+            const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const formAlert = document.getElementById('formAlert');
+
+            /**
+             * 在表单顶部显示或清除错误提示
+             *
+             * @param {string} message 提示文本
+             */
+            function setFormError(message) {
+                if (!message) {
+                    formAlert.textContent = '';
+                    formAlert.classList.add('hidden');
+                } else {
+                    formAlert.textContent = message;
+                    formAlert.classList.remove('hidden');
+                }
+            }
+
+            // 密码与确认密码可见性同步切换
+            togglePasswordBtn.addEventListener('click', function () {
+                const isHidden = passwordInput.type === 'password';
+                const targetType = isHidden ? 'text' : 'password';
+                passwordInput.type = targetType;
+                confirmPasswordInput.type = targetType;
+                togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
+            });
+
+            // 监听注册提交事件
+            registerForm.addEventListener('submit', async function (evt) {
+                evt.preventDefault();
+                setFormError('');
+
+                const userName = userNameInput.value.trim();
+                const password = passwordInput.value;
+                const confirmPassword = confirmPasswordInput.value;
+                const githubUrl = githubUrlInput.value.trim();
+
+                if (userName.length < 2 || userName.length > 32) {
+                    setFormError('用户名长度需在 2 到 32 个字符之间');
+                    userNameInput.focus();
+                    return;
+                }
+                if (password.length < 4 || password.length > 64) {
+                    setFormError('密码长度需在 4 到 64 个字符之间');
+                    passwordInput.focus();
+                    return;
+                }
+                if (password !== confirmPassword) {
+                    setFormError('两次输入的密码不一致，请重新核对');
+                    confirmPasswordInput.focus();
+                    return;
+                }
+                if (githubUrl && !BlogAPI.isSafeHttpUrl(githubUrl)) {
+                    setFormError('GitHub 主页链接必须以 http:// 或 https:// 开头');
+                    githubUrlInput.focus();
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = '提交注册中...';
+
+                try {
+                    await BlogAPI.register({
+                        userName: userName,
+                        password: password,
+                        confirmPassword: confirmPassword,
+                        githubUrl: githubUrl || null
+                    });
+
+                    BlogAPI.showToast('注册成功，正在前往登录页面...', 'success', 2000);
+                    setTimeout(function () {
+                        window.location.replace('/login.html?userName=' + encodeURIComponent(userName));
+                    }, 900);
+                } catch (err) {
+                    setFormError(err.message || '注册失败，请稍后重试');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '完成注册';
+                }
+            });
+
+            userNameInput.focus();
+        })();
+    </script>
+</body>
+</html>
