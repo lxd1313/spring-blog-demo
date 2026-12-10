@@ -1,5 +1,7 @@
 package com.bit.springblogdemo.common.utils;
 
+import com.bit.springblogdemo.pojo.dataobject.UserInfo;
+import com.bit.springblogdemo.pojo.response.UserInfoResponse;
 import org.springframework.beans.BeanUtils;
 
 import com.bit.springblogdemo.pojo.dataobject.BlogInfo;
@@ -12,6 +14,13 @@ public class BeanTransfer {
 
         return blogInfoResponse;
 
+    }
+
+    public static UserInfoResponse trans(UserInfo userInfo) {
+        UserInfoResponse userInfoResponse = new UserInfoResponse();
+        BeanUtils.copyProperties(userInfo, userInfoResponse);
+
+        return userInfoResponse;
     }
 
 }
