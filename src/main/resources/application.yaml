@@ -10,8 +10,8 @@ spring:
 mybatis-plus:
   # Mapper XML 位置
   mapper-locations: classpath*:/mapper/**/*.xml
-  # 实体包别名（修正为实际 DO 所在包）
-  type-aliases-package: com.bit.springblogdemo.pojo.dataobject
+  # 实体包别名
+  type-aliases-package: com.bit.springblogdemo.entity
   configuration:
     # 下划线转驼峰
     map-underscore-to-camel-case: true
@@ -21,20 +21,3 @@ mybatis-plus:
     db-config:
       # 主键策略：数据库自增
       id-type: auto
-      # 逻辑删除全局配置：0 未删除，1 已删除
-      logic-delete-field: deleteFlag
-      logic-delete-value: 1
-      logic-not-delete-value: 0
-
-# 博客系统自定义业务配置
-blog:
-  jwt:
-    # JWT 签名密钥（支持通过环境变量 BLOG_JWT_SECRET 覆盖，生产环境务必替换为强随机密钥）
-    secret: ${BLOG_JWT_SECRET:spring-blog-demo-local-dev-jwt-secret-key-2026}
-    # JWT 有效期（小时）
-    expire-hours: 24
-  captcha:
-    # 验证码有效期（秒）
-    expire-seconds: 120
-    # 定时清理过期验证码的周期（秒）
-    prune-interval-seconds: 60

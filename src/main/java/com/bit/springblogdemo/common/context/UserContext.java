@@ -1,69 +1,59 @@
 package com.bit.springblogdemo.common.context;
 
+import com.bit.springblogdemo.common.exception.BlogException;
+
 /**
- * 基于 {@link ThreadLocal} 的当前请求登录用户上下文工具类
+ * 当前登录用户上下文
  *
- * <p>在请求进入拦截器验签通过后通过 {@link #set(LoginUser)} 写入用户信息，
- * 供下游 Controller 与 Service 层读取；请求结束时必须在 {@code afterCompletion}
- * 中调用 {@link #clear()} 清理，防止线程池复用导致的内存泄漏与跨请求串号。</p>
+ * <p>基于 {@link ThreadLocal} 保存当前请求的用户 id，由 {@code LoginInterceptor} 在
+ * preHandle 中写入、afterCompletion 中清理，业务层通过 {@link #get()} 直接取用，
+ * 不必在每个方法上都传 userId 参数。</p>
+ *
+ * <p>注意：只能在处理请求的线程内使用，异步线程（如 @Async、CompletableFuture）里取不到。</p>
  */
 public final class UserContext {
 
-    /** 绑定当前处理线程的登录用户对象 */
-    private static final ThreadLocal<LoginUser> USER_HOLDER = new ThreadLocal<>();
+    private static final ThreadLocal<Integer> USER_ID_HOLDER = new ThreadLocal<>();
 
-    /**
-     * 私有构造方法，禁止外部实例化工具类
-     */
     private UserContext() {
     }
 
     /**
-     * 设置当前线程的登录用户信息；当传入 {@code null} 时自动清理上下文
+     * 保存当前登录用户 id
      *
-     * @param user 登录用户对象
+     * @param userId 用户 id
      */
-    public static void set(LoginUser user) {
-        if (user == null) {
-            USER_HOLDER.remove();
-            return;
+    public static void set(Integer userId) {
+        USER_ID_HOLDER.set(userId);
+    }
+
+    /**
+     * 获取当前登录用户 id
+     *
+     * @return 用户 id，未登录时为 null
+     */
+    public static Integer get() {
+        return USER_ID_HOLDER.get();
+    }
+
+    /**
+     * 获取当前登录用户 id，未登录直接抛业务异常
+     *
+     * @return 用户 id
+     * @throws BlogException 未登录时抛出
+     */
+    public static Integer require() {
+        Integer userId = USER_ID_HOLDER.get();
+        if (userId == null) {
+            throw new BlogException("用户未登录");
         }
-        USER_HOLDER.set(user);
+        return userId;
     }
 
     /**
-     * 获取当前线程绑定的登录用户信息
-     *
-     * @return 登录用户对象，未登录时返回 {@code null}
-     */
-    public static LoginUser get() {
-        return USER_HOLDER.get();
-    }
-
-    /**
-     * 获取当前登录用户的主键 ID
-     *
-     * @return 用户 ID，未登录时返回 {@code null}
-     */
-    public static Integer getUserId() {
-        LoginUser user = USER_HOLDER.get();
-        return user != null ? user.getUserId() : null;
-    }
-
-    /**
-     * 获取当前登录用户的用户名
-     *
-     * @return 用户名，未登录时返回 {@code null}
-     */
-    public static String getUserName() {
-        LoginUser user = USER_HOLDER.get();
-        return user != null ? user.getUserName() : null;
-    }
-
-    /**
-     * 清理当前线程的登录用户上下文，释放 ThreadLocal 引用
+     * 清理上下文，务必在请求结束时调用，否则线程复用会造成用户信息串号
      */
     public static void clear() {
-        USER_HOLDER.remove();
+        USER_ID_HOLDER.remove();
     }
 }
