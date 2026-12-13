@@ -24,7 +24,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/user/login",
                         "/error",
-                        "/static/**",
+                        // 静态页面与资源（static 目录下的文件直接以根路径访问）
+                        "/",
+                        "/*.html",
+                        "/css/**",
+                        "/js/**",
+                        "/images/**",
                         "/favicon.ico"
                 );
     }

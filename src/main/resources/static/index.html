@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>墨迹</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body {
+            margin: 0;
+            background: #f7f4ee;
+        }
+    </style>
+</head>
+<body>
+<script src="js/api.js"></script>
+<script>
+    location.replace(Api.isLogin() ? Api.LIST_PAGE : Api.LOGIN_PAGE);
+</script>
+</body>
+</html>

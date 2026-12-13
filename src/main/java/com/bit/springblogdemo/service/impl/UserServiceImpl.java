@@ -13,9 +13,11 @@ import com.bit.springblogdemo.pojo.request.UserLoginRequest;
 import com.bit.springblogdemo.pojo.response.UserInfoResponse;
 import com.bit.springblogdemo.pojo.response.UserLoginResponse;
 import com.bit.springblogdemo.service.UserService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service("userService")
 public class UserServiceImpl implements UserService {
 
@@ -30,10 +32,12 @@ public class UserServiceImpl implements UserService {
         UserInfo userInfo = getUserInfoByName(userLoginRequest.getUserName());
 
         if (userInfo == null){
+            log.info("用户名不存在: {}", userLoginRequest.getUserName());
             throw new BlogException("用户名不存在");
         }
 
         if (!userInfo.getPassword().equals(userLoginRequest.getPassword())){
+            log.info("密码错误: {}", userLoginRequest.getUserName());
             throw new BlogException("密码错误");
         }
 
