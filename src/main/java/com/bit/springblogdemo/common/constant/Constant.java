@@ -24,7 +24,7 @@ public final class Constant {
     /**
      * JWT 签名密钥，长度必须 &gt;= 32 字节，否则启动抛 WeakKeyException
      */
-    public static final String JWT_SECRET = "bitc-java-blog-demo-secret-key-0123456789";
+    public static final String JWT_SECRET = "change-me-please-set-a-long-random-secret";
 
     /**
      * JWT 有效期：2 小时（毫秒）
@@ -50,6 +50,35 @@ public final class Constant {
      * JWT 自定义声明：用户名
      */
     public static final String CLAIM_USER_NAME = "userName";
+
+    /* ==================== 图形验证码 ==================== */
+
+    /**
+     * 图形验证码有效期：5 分钟（毫秒）
+     */
+    public static final long CAPTCHA_EXPIRE_MS = 5 * 60 * 1000L;
+
+    /**
+     * 内存验证码池最大容量，避免恶意请求导致内存膨胀
+     */
+    public static final int CAPTCHA_MAX_SIZE = 2000;
+
+    /**
+     * 验证码字符集（剔除 0/O/o/1/I/l 等易混淆字符）
+     */
+    public static final String CAPTCHA_CHARS = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+
+    /* ==================== 分页 ==================== */
+
+    /**
+     * 默认每页条数
+     */
+    public static final int DEFAULT_PAGE_SIZE = 6;
+
+    /**
+     * 单页最大条数限制
+     */
+    public static final int MAX_PAGE_SIZE = 50;
 
     private Constant() {
     }

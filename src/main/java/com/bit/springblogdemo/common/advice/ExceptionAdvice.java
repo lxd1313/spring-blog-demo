@@ -4,6 +4,8 @@ import com.bit.springblogdemo.common.exception.BlogException;
 import com.bit.springblogdemo.pojo.response.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -31,6 +33,20 @@ public class ExceptionAdvice {
     public Result handler(HandlerMethodValidationException e){
         log.error("发生异常:e",e);
         return Result.fail("参数校验失败");
+    }
+
+    /**
+     * 处理 @RequestBody @Validated 参数校验失败，提取第一条字段错误信息返回给前端
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler
+    public Result handler(MethodArgumentNotValidException e){
+        FieldError fieldError = e.getBindingResult().getFieldError();
+        String msg = (fieldError != null && fieldError.getDefaultMessage() != null && !fieldError.getDefaultMessage().isBlank())
+                ? fieldError.getDefaultMessage()
+                : "参数校验失败";
+        log.warn("请求体参数校验失败: {}", msg);
+        return Result.fail(msg);
     }
 
     /**

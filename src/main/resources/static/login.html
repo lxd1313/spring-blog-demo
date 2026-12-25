@@ -3,117 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>登录 · 墨迹</title>
+    <title>登录与注册 · 墨迹</title>
     <link rel="icon" href="data:,">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/ink-motion.css">
     <style>
-        .auth-stage {
-            min-height: 100dvh;
-            max-width: 1020px;
-            margin: 0 auto;
-            padding: 48px 32px;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 416px;
-            align-items: center;
-            gap: 72px;
+        body.login-page {
+            background-color: #ffffff;
         }
 
-        /* 左侧书刊扉页区 */
-        .auth-colophon {
-            display: flex;
-            flex-direction: column;
+        /* 全屏双栏舞台：左磨砂登录卡，右彩墨中心标语 */
+        .auth-layout {
+            position: relative;
+            z-index: 1;
+            min-height: 100dvh;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            padding: clamp(14px, 1.8vw, 28px);
+        }
+
+        .auth-column {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            padding: 14px clamp(20px, 4vw, 64px) 24px;
             min-width: 0;
         }
 
-        .colophon-brand {
+        /* 左上角极简品牌字标 */
+        .auth-wordmark {
             display: inline-flex;
             align-items: center;
             gap: 10px;
             width: fit-content;
-            margin-bottom: 36px;
-        }
-
-        .colophon-title {
-            margin: 0;
-            font-family: var(--font-serif);
-            font-size: clamp(2.15rem, 3.6vw, 3rem);
-            font-weight: 700;
-            line-height: 1.2;
-            letter-spacing: -0.025em;
-            color: var(--ink-strong);
-            text-wrap: balance;
-        }
-
-        .colophon-desc {
-            margin: 20px 0 0;
-            max-width: 42ch;
-            font-size: var(--text-prose);
-            line-height: 1.82;
-            color: var(--ink-muted);
-        }
-
-        .colophon-index {
-            margin: 36px 0 0;
-            padding: 0;
-            list-style: none;
-            border-top: 1px solid var(--border-strong);
-        }
-
-        .colophon-index li {
-            display: grid;
-            grid-template-columns: 88px minmax(0, 1fr);
-            gap: 16px;
-            align-items: baseline;
-            padding: 13px 0;
-            border-bottom: 1px solid var(--border);
-            font-size: var(--text-sm);
-        }
-
-        .colophon-key {
-            font-family: var(--font-serif);
-            font-weight: 700;
+            text-decoration: none;
             color: var(--ink-strong);
         }
 
-        .colophon-val {
-            color: var(--ink-muted);
+        .auth-wordmark .ink-tri-mark i {
+            background: var(--ink-strong);
         }
 
-        /* 右侧净白纸面登录卡片 */
+        .auth-wordmark:hover .ink-tri-mark i:nth-child(1) {
+            background: #eba52c;
+            transform: translateY(-2px);
+        }
+
+        .auth-wordmark:hover .ink-tri-mark i:nth-child(2) {
+            background: #e95b49;
+            transform: translateY(-3px);
+        }
+
+        .auth-wordmark:hover .ink-tri-mark i:nth-child(3) {
+            background: #556de3;
+            transform: rotate(-19deg) translateY(-1px);
+        }
+
+        .auth-wordmark-name {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .auth-wordmark-caption {
+            padding-left: 12px;
+            margin-left: 2px;
+            border-left: 1px solid var(--border-strong);
+            color: var(--ink-subtle);
+            font-size: 0.8125rem;
+            white-space: nowrap;
+        }
+
+        /* 左侧半透明磨砂纸面登录/注册卡片 */
         .auth-card {
-            background-color: var(--surface-card);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius-md);
-            padding: 36px 32px 30px;
+            align-self: center;
+            justify-self: center;
+            width: min(100%, 412px);
+            margin: 20px 0;
+            padding: 30px 30px 24px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(217, 219, 214, 0.78);
+            box-shadow: 0 16px 42px -14px rgba(28, 25, 23, 0.09),
+                        0 2px 10px -2px rgba(28, 25, 23, 0.04);
         }
 
-        .auth-mobile-brand {
-            display: none;
-            margin-bottom: 24px;
+        .auth-mode-bar {
+            margin-bottom: 20px;
+        }
+
+        .auth-mode-switch {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            background-color: rgba(239, 234, 224, 0.72);
+            border-color: rgba(217, 219, 214, 0.82);
+        }
+
+        .auth-mode-switch .segmented-item {
+            height: 34px;
         }
 
         .auth-heading {
             margin: 0;
             font-family: var(--font-serif);
-            font-size: 1.5rem;
+            font-size: 1.65rem;
             font-weight: 700;
-            letter-spacing: -0.02em;
-            line-height: 1.3;
+            letter-spacing: -0.025em;
+            line-height: 1.28;
             color: var(--ink-strong);
         }
 
         .auth-lead {
-            margin: 8px 0 26px;
+            margin: 6px 0 22px;
             font-size: var(--text-sm);
             color: var(--ink-muted);
         }
 
+        .auth-card .field {
+            margin-bottom: 16px;
+        }
+
+        .auth-card .field input[type="text"],
+        .auth-card .field input[type="password"],
+        .auth-card .field input[type="url"] {
+            width: 100%;
+            height: 44px;
+            padding: 0 13px;
+            border: 1px solid rgba(191, 188, 180, 0.88);
+            border-radius: 7px;
+            background-color: rgba(255, 255, 255, 0.94);
+            color: var(--ink-strong);
+            font-size: var(--text-body);
+            transition: border-color 180ms var(--ease-smooth),
+                        box-shadow 180ms var(--ease-smooth),
+                        background-color 180ms var(--ease-smooth);
+        }
+
+        .auth-card .field input.has-trailing {
+            padding-right: 44px;
+        }
+
+        .auth-card .field input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
         .toggle-pwd {
             position: absolute;
-            right: 4px;
+            right: 5px;
             top: 50%;
             transform: translateY(-50%);
             width: 34px;
@@ -128,7 +174,8 @@
             justify-content: center;
             cursor: pointer;
             transition: color var(--dur-fast) var(--ease-out),
-                        background-color var(--dur-fast) var(--ease-out);
+                        background-color var(--dur-fast) var(--ease-out),
+                        transform 160ms var(--ease-out);
         }
 
         .toggle-pwd:hover {
@@ -136,14 +183,92 @@
             background-color: var(--surface-subtle);
         }
 
+        .toggle-pwd:active {
+            transform: translateY(-50%) scale(0.92);
+        }
+
+        /* 图形验证码行 */
+        .captcha-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 136px;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .captcha-input {
+            font-family: var(--font-mono);
+            letter-spacing: 0.14em;
+        }
+
+        .captcha-btn {
+            height: 44px;
+            padding: 0;
+            border: 1px solid rgba(191, 188, 180, 0.88);
+            border-radius: 7px;
+            background-color: #ffffff;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 180ms var(--ease-smooth),
+                        transform 180ms var(--ease-expo),
+                        box-shadow 180ms var(--ease-smooth);
+        }
+
+        .captcha-btn:hover {
+            border-color: var(--ink-strong);
+            box-shadow: 0 4px 12px -6px rgba(28, 25, 23, 0.22);
+        }
+
+        .captcha-btn:active {
+            transform: scale(0.97);
+        }
+
+        .captcha-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: ink-panel-in 240ms var(--ease-expo);
+        }
+
+        .captcha-placeholder {
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            padding: 0 8px;
+        }
+
+        .captcha-hint {
+            margin: 5px 0 0;
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+        }
+
+        /* 浓墨主按钮：左文字、右箭头悬停微推 */
         .auth-submit {
             width: 100%;
+            height: 46px;
             margin-top: 6px;
+            padding: 0 20px;
+            justify-content: space-between;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .auth-submit-arrow {
+            display: inline-flex;
+            align-items: center;
+            transition: transform 240ms var(--ease-expo);
+        }
+
+        .auth-submit:hover:not(:disabled) .auth-submit-arrow {
+            transform: translateX(4px);
         }
 
         .form-feedback {
             min-height: 22px;
-            margin-top: 12px;
+            margin-top: 10px;
             font-size: var(--text-sm);
             line-height: 1.5;
             color: var(--danger);
@@ -153,39 +278,86 @@
             color: var(--success);
         }
 
-        /* 本地演示账号快填 */
-        .demo-section {
-            margin-top: 22px;
-            padding-top: 18px;
-            border-top: 1px solid var(--border);
+        /* 游客浏览入口与可折叠演示账号 */
+        .guest-foot {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: var(--text-xs);
+            color: var(--ink-muted);
         }
 
-        .demo-label {
-            margin: 0 0 10px;
+        .guest-link {
+            color: var(--link);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: color var(--dur-fast) var(--ease-out);
+        }
+
+        .guest-link:hover {
+            color: var(--link-hover);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .demo-account {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(227, 220, 208, 0.85);
             font-size: var(--text-xs);
             color: var(--ink-subtle);
+        }
+
+        .demo-account summary {
+            width: fit-content;
+            padding: 3px 2px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--ink-muted);
+            user-select: none;
+            transition: color var(--dur-fast) var(--ease-out);
+        }
+
+        .demo-account summary:hover {
+            color: var(--ink-strong);
+        }
+
+        .demo-account-body {
+            margin-top: 10px;
+            animation: ink-panel-in 220ms var(--ease-expo);
         }
 
         .demo-accounts {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            gap: 8px;
         }
 
         .demo-pick {
-            padding: 9px 12px;
+            padding: 8px 11px;
             border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            background-color: var(--bg-paper);
+            border-radius: 7px;
+            background-color: rgba(247, 244, 238, 0.78);
             text-align: left;
             cursor: pointer;
-            transition: border-color var(--dur-fast) var(--ease-out),
-                        background-color var(--dur-fast) var(--ease-out);
+            transition: border-color 180ms var(--ease-smooth),
+                        background-color 180ms var(--ease-smooth),
+                        transform 180ms var(--ease-expo);
         }
 
         .demo-pick:hover {
             border-color: var(--accent);
             background-color: var(--accent-soft);
+            transform: translateY(-1px);
+        }
+
+        .demo-pick:active {
+            transform: translateY(0) scale(0.98);
         }
 
         .demo-pick-name {
@@ -197,174 +369,488 @@
 
         .demo-pick-pass {
             display: block;
-            margin-top: 2px;
+            margin-top: 1px;
             font-family: var(--font-mono);
             font-size: var(--text-xs);
             color: var(--ink-subtle);
             font-variant-numeric: tabular-nums;
         }
 
+        .field-row-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        /* 右侧全透悬浮彩墨焦点舞台 */
+        .ink-scene {
+            display: grid;
+            place-items: center;
+            min-height: 540px;
+            padding: 24px;
+            pointer-events: none;
+        }
+
+        .ink-lockup {
+            position: relative;
+            text-align: center;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .ink-signature {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-sans);
+            font-size: clamp(16px, 1.55vw, 22px);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--ink-strong);
+        }
+
+        .ink-headline {
+            margin: 0.28em 0 0;
+            color: #20212a;
+            font-family: var(--font-serif);
+            font-size: clamp(46px, 5.2vw, 94px);
+            font-weight: 700;
+            line-height: 1.22;
+            letter-spacing: -0.04em;
+        }
+
+        .ink-headline span {
+            color: #dc5847;
+        }
+
+        .ink-subline {
+            margin: 14px auto 0;
+            max-width: 30ch;
+            font-size: clamp(13px, 1.05vw, 15px);
+            color: rgba(92, 84, 75, 0.82);
+            letter-spacing: 0.04em;
+        }
+
         @media (max-width: 900px) {
-            .auth-stage {
-                grid-template-columns: minmax(0, 420px);
-                justify-content: center;
-                align-content: center;
-                padding: 28px 16px 40px;
-                gap: 0;
+            body.login-page .ink-toggle:not([hidden]) {
+                top: 16px;
+                right: 16px;
+                bottom: auto;
+                min-height: 32px;
+                padding-inline: 11px;
+                font-size: 11.5px;
             }
 
-            .auth-colophon {
-                display: none;
+            .auth-layout {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas:
+                    "brand"
+                    "scene"
+                    "card";
+                align-content: start;
+                padding: 12px 16px 48px;
+                min-height: 100dvh;
             }
 
-            .auth-mobile-brand {
-                display: flex;
-                align-items: center;
+            .auth-column {
+                display: contents;
+            }
+
+            .auth-wordmark {
+                grid-area: brand;
+                padding: 8px 4px;
+            }
+
+            .ink-scene {
+                grid-area: scene;
+                min-height: 132px;
+                padding: 14px 8px 18px;
+            }
+
+            .ink-headline {
+                font-size: clamp(32px, 8.2vw, 46px);
+                margin-top: 6px;
+            }
+
+            .ink-signature {
+                font-size: 14px;
+                gap: 7px;
+            }
+
+            .ink-signature .ink-tri-mark {
+                transform: scale(0.76);
+            }
+
+            .ink-subline {
+                margin-top: 6px;
+                font-size: 12.5px;
             }
 
             .auth-card {
-                padding: 28px 22px 24px;
+                grid-area: card;
+                width: min(100%, 440px);
+                margin: 0 auto;
+                padding: 24px 20px 20px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .field-row-2 {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0;
+            }
+
+            .auth-wordmark-caption {
+                display: none;
             }
         }
     </style>
 </head>
-<body>
+<body class="login-page has-ink-motion" data-motion-mode="hero">
 
-<main class="auth-stage">
-    <!-- 左侧出版物扉页说明 -->
-    <section class="auth-colophon" aria-label="站点简介">
-        <div class="colophon-brand">
-            <span class="brand-mark" aria-hidden="true">墨</span>
-            <span class="brand-name">墨迹</span>
-        </div>
+<!-- 全屏彩墨粒子背景画布 -->
+<div class="ink-backdrop" aria-hidden="true">
+    <canvas id="inkField"></canvas>
+</div>
+<button class="ink-toggle" id="motionToggle" type="button" hidden>暂停动效</button>
 
-        <h1 class="colophon-title">把思考落于纸面，让写作回归秩序</h1>
-        <p class="colophon-desc">安静克制的个人 Markdown 博客空间。用清晰的排印承载长文记录，让每一次撰写与重读都不被多余装饰打扰。</p>
+<main class="auth-layout">
+    <div class="auth-column">
+        <header class="ink-reveal" style="--ink-delay: 0ms;">
+            <a href="blog_list.html" class="auth-wordmark" aria-label="墨迹首页">
+                <span class="ink-tri-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="auth-wordmark-name">墨迹</span>
+                <span class="auth-wordmark-caption">个人 Markdown 博客</span>
+            </a>
+        </header>
 
-        <ul class="colophon-index">
-            <li>
-                <span class="colophon-key">档案阅读</span>
-                <span class="colophon-val">自动提炼章节目录与阅读进度，适配长文沉浸阅读</span>
-            </li>
-            <li>
-                <span class="colophon-key">实时写作</span>
-                <span class="colophon-val">Markdown 分屏实时预览、常用快捷键与本地草稿暂存</span>
-            </li>
-            <li>
-                <span class="colophon-key">快速检索</span>
-                <span class="colophon-val">按标题、正文与作者即时筛选，支持 Ctrl+K 面板直达</span>
-            </li>
-        </ul>
-    </section>
-
-    <!-- 右侧纸面登录表单卡 -->
-    <section class="auth-card" aria-labelledby="loginHeading">
-        <div class="auth-mobile-brand">
-            <span class="brand">
-                <span class="brand-mark" aria-hidden="true">墨</span>
-                <span class="brand-name">墨迹</span>
-            </span>
-        </div>
-
-        <h2 id="loginHeading" class="auth-heading">欢迎回来</h2>
-        <p class="auth-lead">登录进入文章档案与 Markdown 写作台</p>
-
-        <form id="loginForm" autocomplete="on">
-            <div class="field">
-                <label for="userName">用户名</label>
-                <input
-                    id="userName"
-                    name="userName"
-                    type="text"
-                    autocomplete="username"
-                    spellcheck="false"
-                    autocapitalize="none"
-                    autocorrect="off"
-                    enterkeyhint="next"
-                    maxlength="20"
-                    placeholder="请输入用户名"
-                    required
-                    autofocus
-                    data-error="userNameError"
-                >
-                <div id="userNameError" class="field-error">请输入 1 到 20 个字符的用户名。</div>
-            </div>
-
-            <div class="field">
-                <label for="password">密码</label>
-                <div class="input-wrap">
-                    <input
-                        id="password"
-                        name="password"
-                        class="has-trailing"
-                        type="password"
-                        autocomplete="current-password"
-                        enterkeyhint="done"
-                        maxlength="20"
-                        placeholder="请输入密码"
-                        required
-                        data-error="passwordError"
-                    >
-                    <button
-                        id="togglePwd"
-                        type="button"
-                        class="toggle-pwd"
-                        aria-label="显示密码"
-                        aria-pressed="false"
-                        title="显示或隐藏密码"
-                    >
-                        <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
-                            <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                    </button>
+        <!-- 左侧磨砂纸面登录/注册表单卡 -->
+        <section id="authCard" class="auth-card spotlight-card ink-reveal" style="--ink-delay: 75ms;" aria-labelledby="authHeading">
+            <div class="auth-mode-bar">
+                <div class="segmented auth-mode-switch" role="tablist" aria-label="账号操作切换">
+                    <button type="button" class="segmented-item" data-auth-mode="login" role="tab" aria-selected="true">登录</button>
+                    <button type="button" class="segmented-item" data-auth-mode="register" role="tab" aria-selected="false">注册账号</button>
                 </div>
-                <div id="passwordError" class="field-error">请输入账号密码。</div>
             </div>
 
-            <button id="submitBtn" class="btn btn-primary btn-lg auth-submit" type="submit">登录</button>
-            <div id="msg" class="form-feedback" role="status" aria-live="polite"></div>
-        </form>
+            <h2 id="authHeading" class="auth-heading">账号登录</h2>
+            <p id="authLead" class="auth-lead">输入账号密码与图形验证码，进入你的写作空间。</p>
 
-        <div class="demo-section">
-            <p class="demo-label">本地演示账号（点击快速填入）</p>
-            <div class="demo-accounts">
-                <button type="button" class="demo-pick" data-user="zhangsan" data-pass="123456">
-                    <span class="demo-pick-name">zhangsan</span>
-                    <span class="demo-pick-pass">123456</span>
+            <!-- 登录表单 -->
+            <form id="loginForm" autocomplete="on">
+                <div class="field">
+                    <label for="userName">用户名</label>
+                    <input
+                        id="userName"
+                        name="userName"
+                        type="text"
+                        autocomplete="username"
+                        spellcheck="false"
+                        autocapitalize="none"
+                        autocorrect="off"
+                        enterkeyhint="next"
+                        maxlength="50"
+                        placeholder="请输入用户名"
+                        required
+                        autofocus
+                        data-error="userNameError"
+                    >
+                    <div id="userNameError" class="field-error">请输入 1 到 50 个字符的用户名。</div>
+                </div>
+
+                <div class="field">
+                    <label for="password">密码</label>
+                    <div class="input-wrap">
+                        <input
+                            id="password"
+                            name="password"
+                            class="has-trailing"
+                            type="password"
+                            autocomplete="current-password"
+                            enterkeyhint="next"
+                            maxlength="32"
+                            placeholder="请输入密码"
+                            required
+                            data-error="passwordError"
+                        >
+                        <button
+                            type="button"
+                            class="toggle-pwd"
+                            data-toggle-target="password"
+                            aria-label="显示密码"
+                            aria-pressed="false"
+                            title="显示或隐藏密码"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="passwordError" class="field-error">请输入账号密码。</div>
+                </div>
+
+                <div class="field">
+                    <label for="loginCaptchaCode">图形验证码</label>
+                    <div class="captcha-row">
+                        <input
+                            id="loginCaptchaCode"
+                            name="captchaCode"
+                            class="captcha-input"
+                            type="text"
+                            autocomplete="off"
+                            spellcheck="false"
+                            autocapitalize="none"
+                            maxlength="6"
+                            enterkeyhint="done"
+                            placeholder="输入图中字符"
+                            required
+                            data-error="loginCaptchaError"
+                        >
+                        <button id="loginCaptchaBtn" type="button" class="captcha-btn" aria-label="刷新图形验证码" title="点击刷新验证码">
+                            <span class="captcha-placeholder">加载中...</span>
+                        </button>
+                    </div>
+                    <p class="captcha-hint">点击右侧图片换一张，不区分大小写</p>
+                    <div id="loginCaptchaError" class="field-error">请输入 4 位图形验证码。</div>
+                </div>
+
+                <button id="loginSubmitBtn" class="btn btn-ink auth-submit" type="submit">
+                    <span class="auth-submit-label">登录</span>
+                    <span class="auth-submit-arrow" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/>
+                            <path d="m12 5 7 7-7 7"/>
+                        </svg>
+                    </span>
                 </button>
-                <button type="button" class="demo-pick" data-user="lisi" data-pass="123456">
-                    <span class="demo-pick-name">lisi</span>
-                    <span class="demo-pick-pass">123456</span>
+                <div id="loginMsg" class="form-feedback" role="status" aria-live="polite"></div>
+
+                <details class="demo-account">
+                    <summary>演示账号（点击快速填入）</summary>
+                    <div class="demo-account-body">
+                        <div class="demo-accounts">
+                            <button type="button" class="demo-pick" data-user="zhangsan" data-pass="123456">
+                                <span class="demo-pick-name">zhangsan</span>
+                                <span class="demo-pick-pass">123456</span>
+                            </button>
+                            <button type="button" class="demo-pick" data-user="lisi" data-pass="123456">
+                                <span class="demo-pick-name">lisi</span>
+                                <span class="demo-pick-pass">123456</span>
+                            </button>
+                        </div>
+                    </div>
+                </details>
+            </form>
+
+            <!-- 注册表单 -->
+            <form id="registerForm" autocomplete="on" hidden>
+                <div class="field-row-2">
+                    <div class="field">
+                        <label for="regUserName">用户名</label>
+                        <input
+                            id="regUserName"
+                            name="userName"
+                            type="text"
+                            autocomplete="username"
+                            spellcheck="false"
+                            autocapitalize="none"
+                            minlength="2"
+                            maxlength="50"
+                            pattern="^[a-zA-Z0-9_@.-]+$"
+                            placeholder="2-50位字母数字等"
+                            required
+                            data-error="regUserNameError"
+                        >
+                        <div id="regUserNameError" class="field-error">2 到 50 位，仅支持字母、数字及 _ @ . -</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="regNickname">展示昵称（选填）</label>
+                        <input
+                            id="regNickname"
+                            name="nickname"
+                            type="text"
+                            maxlength="32"
+                            placeholder="如：林深时见鹿"
+                        >
+                    </div>
+                </div>
+
+                <div class="field-row-2">
+                    <div class="field">
+                        <label for="regPassword">设置密码</label>
+                        <div class="input-wrap">
+                            <input
+                                id="regPassword"
+                                name="password"
+                                class="has-trailing"
+                                type="password"
+                                autocomplete="new-password"
+                                minlength="6"
+                                maxlength="32"
+                                placeholder="至少 6 位"
+                                required
+                                data-error="regPasswordError"
+                            >
+                            <button type="button" class="toggle-pwd" data-toggle-target="regPassword" aria-label="显示密码" aria-pressed="false">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="regPasswordError" class="field-error">密码需 6 到 32 位。</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="regConfirmPassword">确认密码</label>
+                        <div class="input-wrap">
+                            <input
+                                id="regConfirmPassword"
+                                name="confirmPassword"
+                                class="has-trailing"
+                                type="password"
+                                autocomplete="new-password"
+                                minlength="6"
+                                maxlength="32"
+                                placeholder="再次输入密码"
+                                required
+                                data-error="regConfirmError"
+                            >
+                            <button type="button" class="toggle-pwd" data-toggle-target="regConfirmPassword" aria-label="显示密码" aria-pressed="false">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="regConfirmError" class="field-error">请再次输入密码。</div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="regGithubUrl">GitHub / 代码仓库地址（选填）</label>
+                    <input
+                        id="regGithubUrl"
+                        name="githubUrl"
+                        type="url"
+                        maxlength="128"
+                        placeholder="https://github.com/your-name"
+                        data-error="regGithubError"
+                    >
+                    <div id="regGithubError" class="field-error">请输入合法的 http:// 或 https:// 链接。</div>
+                </div>
+
+                <div class="field">
+                    <label for="regCaptchaCode">图形验证码</label>
+                    <div class="captcha-row">
+                        <input
+                            id="regCaptchaCode"
+                            name="captchaCode"
+                            class="captcha-input"
+                            type="text"
+                            autocomplete="off"
+                            spellcheck="false"
+                            autocapitalize="none"
+                            maxlength="6"
+                            placeholder="输入图中字符"
+                            required
+                            data-error="regCaptchaError"
+                        >
+                        <button id="regCaptchaBtn" type="button" class="captcha-btn" aria-label="刷新图形验证码" title="点击刷新验证码">
+                            <span class="captcha-placeholder">加载中...</span>
+                        </button>
+                    </div>
+                    <p class="captcha-hint">点击右侧图片换一张，不区分大小写</p>
+                    <div id="regCaptchaError" class="field-error">请输入 4 位图形验证码。</div>
+                </div>
+
+                <button id="regSubmitBtn" class="btn btn-ink auth-submit" type="submit">
+                    <span class="auth-submit-label">注册并登录</span>
+                    <span class="auth-submit-arrow" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/>
+                            <path d="m12 5 7 7-7 7"/>
+                        </svg>
+                    </span>
                 </button>
+                <div id="regMsg" class="form-feedback" role="status" aria-live="polite"></div>
+            </form>
+
+            <div class="guest-foot">
+                <span>暂不登录？可先浏览公开文章</span>
+                <a class="guest-link" href="blog_list.html">游客浏览文章 →</a>
             </div>
+        </section>
+    </div>
+
+    <!-- 右侧透明悬浮彩墨中心标语 -->
+    <section class="ink-scene" aria-labelledby="inkHeadline">
+        <div class="ink-lockup ink-reveal" style="--ink-delay: 145ms;">
+            <span class="ink-signature">
+                <span class="ink-tri-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>墨迹 · Moji</span>
+            </span>
+            <h1 id="inkHeadline" class="ink-headline">落笔成章<span>。</span></h1>
+            <p class="ink-subline">把思考落于纸面，让写作回归秩序</p>
         </div>
     </section>
 </main>
 
 <script src="js/api.js"></script>
+<script src="js/ink-motion.js"></script>
 <script>
     (function () {
         'use strict';
-
-        const form = document.getElementById('loginForm');
-        const userInput = document.getElementById('userName');
-        const pwdInput = document.getElementById('password');
-        const togglePwdBtn = document.getElementById('togglePwd');
-        const eyeIcon = document.getElementById('eyeIcon');
-        const submitBtn = document.getElementById('submitBtn');
-        const msgBox = document.getElementById('msg');
 
         if (Api.isLogin()) {
             location.replace(Api.LIST_PAGE);
             return;
         }
 
-        Api.bindFormValidationAria(form);
+        const authCard = document.getElementById('authCard');
+        const modeButtons = document.querySelectorAll('[data-auth-mode]');
+        const authHeading = document.getElementById('authHeading');
+        const authLead = document.getElementById('authLead');
 
-        function showMsg(text, isSuccess) {
-            msgBox.textContent = text;
-            msgBox.className = isSuccess ? 'form-feedback is-success' : 'form-feedback';
+        const loginForm = document.getElementById('loginForm');
+        const userInput = document.getElementById('userName');
+        const pwdInput = document.getElementById('password');
+        const loginCaptchaInput = document.getElementById('loginCaptchaCode');
+        const loginCaptchaBtn = document.getElementById('loginCaptchaBtn');
+        const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+        const loginSubmitLabel = loginSubmitBtn.querySelector('.auth-submit-label');
+        const loginMsg = document.getElementById('loginMsg');
+
+        const registerForm = document.getElementById('registerForm');
+        const regUserInput = document.getElementById('regUserName');
+        const regNicknameInput = document.getElementById('regNickname');
+        const regPwdInput = document.getElementById('regPassword');
+        const regConfirmInput = document.getElementById('regConfirmPassword');
+        const regGithubInput = document.getElementById('regGithubUrl');
+        const regCaptchaInput = document.getElementById('regCaptchaCode');
+        const regCaptchaBtn = document.getElementById('regCaptchaBtn');
+        const regSubmitBtn = document.getElementById('regSubmitBtn');
+        const regSubmitLabel = regSubmitBtn.querySelector('.auth-submit-label');
+        const regMsg = document.getElementById('regMsg');
+
+        let currentMode = 'login';
+        let hasSwitchedMode = false;
+        let captchaState = {
+            loginKey: '',
+            registerKey: ''
+        };
+
+        const eyeShowSvg = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+        const eyeHideSvg = '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>';
+
+        Api.bindFormValidationAria(loginForm);
+        Api.bindFormValidationAria(registerForm);
+
+        function showMsg(box, text, isSuccess) {
+            box.textContent = text;
+            box.className = isSuccess ? 'form-feedback is-success' : 'form-feedback';
         }
 
         function resolveTarget() {
@@ -375,15 +861,93 @@
             return Api.LIST_PAGE;
         }
 
-        togglePwdBtn.addEventListener('click', function () {
-            const willShow = pwdInput.type === 'password';
-            pwdInput.type = willShow ? 'text' : 'password';
-            togglePwdBtn.setAttribute('aria-pressed', String(willShow));
-            togglePwdBtn.setAttribute('aria-label', willShow ? '隐藏密码' : '显示密码');
-            eyeIcon.innerHTML = willShow
-                ? '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>'
-                : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
-            pwdInput.focus();
+        async function loadCaptcha(targetMode) {
+            const btn = targetMode === 'register' ? regCaptchaBtn : loginCaptchaBtn;
+            btn.innerHTML = '<span class="captcha-placeholder">刷新中...</span>';
+            try {
+                const data = await Api.getCaptcha();
+                if (targetMode === 'register') {
+                    captchaState.registerKey = data.captchaKey;
+                } else {
+                    captchaState.loginKey = data.captchaKey;
+                }
+                btn.innerHTML = '<img src="' + Api.escapeHtml(data.imageBase64) + '" alt="图形验证码">';
+            } catch (e) {
+                btn.innerHTML = '<span class="captcha-placeholder">点击重试</span>';
+                const box = targetMode === 'register' ? regMsg : loginMsg;
+                showMsg(box, e.message || '验证码加载失败，请点击重试', false);
+            }
+        }
+
+        function setMode(mode) {
+            currentMode = mode === 'register' ? 'register' : 'login';
+            const isRegister = currentMode === 'register';
+
+            modeButtons.forEach(function (btn) {
+                const active = btn.dataset.authMode === currentMode;
+                btn.setAttribute('aria-selected', String(active));
+            });
+
+            loginForm.hidden = isRegister;
+            registerForm.hidden = !isRegister;
+            authHeading.textContent = isRegister ? '创建新账号' : '账号登录';
+            authLead.textContent = isRegister
+                ? '注册后自动加密存库并进入你的文章空间。'
+                : '输入账号密码与图形验证码，进入你的写作空间。';
+
+            if (hasSwitchedMode && window.InkMotion) {
+                InkMotion.swapPanel(isRegister ? registerForm : loginForm);
+            }
+            hasSwitchedMode = true;
+
+            showMsg(loginMsg, '', false);
+            showMsg(regMsg, '', false);
+            loadCaptcha(currentMode);
+
+            if (isRegister) {
+                regUserInput.focus();
+            } else {
+                userInput.focus();
+            }
+        }
+
+        modeButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (btn.dataset.authMode === currentMode) {
+                    return;
+                }
+                setMode(btn.dataset.authMode);
+            });
+        });
+
+        loginCaptchaBtn.addEventListener('click', function () {
+            loginCaptchaInput.value = '';
+            loadCaptcha('login');
+            loginCaptchaInput.focus();
+        });
+
+        regCaptchaBtn.addEventListener('click', function () {
+            regCaptchaInput.value = '';
+            loadCaptcha('register');
+            regCaptchaInput.focus();
+        });
+
+        document.querySelectorAll('.toggle-pwd[data-toggle-target]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const target = document.getElementById(btn.dataset.toggleTarget);
+                if (!target) {
+                    return;
+                }
+                const willShow = target.type === 'password';
+                target.type = willShow ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', String(willShow));
+                btn.setAttribute('aria-label', willShow ? '隐藏密码' : '显示密码');
+                const svg = btn.querySelector('svg');
+                if (svg) {
+                    svg.innerHTML = willShow ? eyeHideSvg : eyeShowSvg;
+                }
+                target.focus();
+            });
         });
 
         document.querySelectorAll('.demo-pick').forEach(function (btn) {
@@ -392,42 +956,119 @@
                 pwdInput.value = btn.dataset.pass || '';
                 userInput.dispatchEvent(new Event('input', { bubbles: true }));
                 pwdInput.dispatchEvent(new Event('input', { bubbles: true }));
-                showMsg('', false);
-                submitBtn.focus();
+                showMsg(loginMsg, '已填入演示账号，请输入图形验证码', true);
+                loginCaptchaInput.focus();
             });
         });
 
-        form.addEventListener('submit', async function (event) {
+        loginForm.addEventListener('submit', async function (event) {
             event.preventDefault();
-
-            if (!form.reportValidity()) {
+            if (!loginForm.reportValidity()) {
+                if (window.InkMotion) InkMotion.shake(authCard);
                 return;
             }
 
             const userName = userInput.value.trim();
             const password = pwdInput.value;
+            const captchaCode = loginCaptchaInput.value.trim();
+
             if (!userName || !password) {
-                showMsg('请填写完整的用户名和密码', false);
+                showMsg(loginMsg, '请填写完整的用户名和密码', false);
+                if (window.InkMotion) InkMotion.shake(authCard);
+                return;
+            }
+            if (!captchaState.loginKey || !captchaCode) {
+                showMsg(loginMsg, '请输入图形验证码', false);
+                if (window.InkMotion) InkMotion.shake(authCard);
+                loginCaptchaInput.focus();
                 return;
             }
 
-            submitBtn.disabled = true;
-            submitBtn.textContent = '正在登录...';
-            showMsg('', false);
+            loginSubmitBtn.disabled = true;
+            loginSubmitLabel.textContent = '正在登录...';
+            showMsg(loginMsg, '', false);
 
             try {
-                const data = await Api.login(userName, password);
+                const data = await Api.login(userName, password, captchaState.loginKey, captchaCode);
                 Api.saveLogin(data.token, data.id);
-                showMsg('登录成功，正在进入文章档案...', true);
+                showMsg(loginMsg, '登录成功，正在进入文章档案...', true);
                 setTimeout(function () {
                     location.href = resolveTarget();
                 }, 220);
             } catch (e) {
-                showMsg(e.message || '登录失败，请检查账号和密码', false);
-                submitBtn.disabled = false;
-                submitBtn.textContent = '登录';
+                showMsg(loginMsg, e.message || '登录失败，请检查账号、密码或验证码', false);
+                if (window.InkMotion) InkMotion.shake(authCard);
+                loginCaptchaInput.value = '';
+                loadCaptcha('login');
+                loginSubmitBtn.disabled = false;
+                loginSubmitLabel.textContent = '登录';
             }
         });
+
+        registerForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!registerForm.reportValidity()) {
+                if (window.InkMotion) InkMotion.shake(authCard);
+                return;
+            }
+
+            const userName = regUserInput.value.trim();
+            const nickname = regNicknameInput.value.trim();
+            const password = regPwdInput.value;
+            const confirmPassword = regConfirmInput.value;
+            const githubUrl = regGithubInput.value.trim();
+            const captchaCode = regCaptchaInput.value.trim();
+
+            if (password !== confirmPassword) {
+                showMsg(regMsg, '两次输入的密码不一致', false);
+                if (window.InkMotion) InkMotion.shake(authCard);
+                regConfirmInput.focus();
+                return;
+            }
+            if (githubUrl && !/^https?:\/\//i.test(githubUrl)) {
+                showMsg(regMsg, '仓库地址需以 http:// 或 https:// 开头', false);
+                if (window.InkMotion) InkMotion.shake(authCard);
+                regGithubInput.focus();
+                return;
+            }
+            if (!captchaState.registerKey || !captchaCode) {
+                showMsg(regMsg, '请输入图形验证码', false);
+                if (window.InkMotion) InkMotion.shake(authCard);
+                regCaptchaInput.focus();
+                return;
+            }
+
+            regSubmitBtn.disabled = true;
+            regSubmitLabel.textContent = '正在注册...';
+            showMsg(regMsg, '', false);
+
+            try {
+                const data = await Api.register({
+                    userName: userName,
+                    nickname: nickname || null,
+                    password: password,
+                    confirmPassword: confirmPassword,
+                    githubUrl: githubUrl || null,
+                    captchaKey: captchaState.registerKey,
+                    captchaCode: captchaCode
+                });
+                Api.saveLogin(data.token, data.id);
+                showMsg(regMsg, '注册成功，正在进入文章档案...', true);
+                setTimeout(function () {
+                    location.href = resolveTarget();
+                }, 220);
+            } catch (e) {
+                showMsg(regMsg, e.message || '注册失败，请检查输入信息', false);
+                if (window.InkMotion) InkMotion.shake(authCard);
+                regCaptchaInput.value = '';
+                loadCaptcha('register');
+                regSubmitBtn.disabled = false;
+                regSubmitLabel.textContent = '注册并登录';
+            }
+        });
+
+        const initialMode = new URLSearchParams(location.search).get('mode');
+        setMode(initialMode === 'register' ? 'register' : 'login');
     })();
 </script>
 </body>

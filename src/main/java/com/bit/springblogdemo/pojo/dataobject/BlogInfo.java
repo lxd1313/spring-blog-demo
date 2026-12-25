@@ -27,6 +27,11 @@ public class BlogInfo {
     private String title;
 
     /**
+     * 文章摘要（手填或发布时自动从正文提炼）
+     */
+    private String summary;
+
+    /**
      * 正文
      */
     private String content;
@@ -35,6 +40,21 @@ public class BlogInfo {
      * 作者 id，关联 user_info.id
      */
     private Integer userId;
+
+    /**
+     * 分类 id，关联 category_info.id
+     */
+    private Integer categoryId;
+
+    /**
+     * 阅读量
+     */
+    private Integer viewCount;
+
+    /**
+     * 正文字数统计
+     */
+    private Integer wordCount;
 
     /**
      * 逻辑删除标记：0 未删除，1 已删除

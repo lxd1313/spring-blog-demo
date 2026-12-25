@@ -1,11 +1,20 @@
 spring:
   application:
     name: spring-blog-demo
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+  config:
+    import:
+      - optional:classpath:application-local.yaml
+      - optional:file:./application-local.yaml
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/java_blos_spring?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: root
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
 
 mybatis-plus:
   # Mapper XML 位置
@@ -21,3 +30,12 @@ mybatis-plus:
     db-config:
       # 主键策略：数据库自增
       id-type: auto
+
+# AI 写作助手配置（OpenAI 兼容协议；密钥通过环境变量 AI_API_KEY 或被 .gitignore 忽略的 application-local.yaml 注入）
+ai:
+  enabled: true
+  base-url: ${AI_BASE_URL:https://open.bigmodel.cn/api/paas/v4}
+  api-key: ${AI_API_KEY:}
+  model: ${AI_MODEL:glm-4-flash}
+  timeout-seconds: 60
+  daily-limit-per-user: 60

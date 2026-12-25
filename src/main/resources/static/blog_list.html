@@ -8,9 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/theme.css?v=20261217">
+    <link rel="stylesheet" href="css/ink-motion.css?v=20261217">
     <style>
-        /* 顶栏快捷检索按钮 */
+        /* 顶栏快捷检索按钮与用户入口 */
         .cmd-trigger {
             display: inline-flex;
             align-items: center;
@@ -43,6 +44,48 @@
             background-color: var(--surface-subtle);
         }
 
+        .user-profile-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 156px;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--ink-strong);
+            text-decoration: none;
+            transition: background-color var(--dur-fast) var(--ease-out),
+                        color var(--dur-fast) var(--ease-out);
+        }
+
+        .user-profile-link:hover {
+            background-color: var(--surface-subtle);
+            color: var(--accent);
+        }
+
+        .user-profile-link span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-avatar-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: var(--radius-xs);
+            background-color: var(--accent-soft);
+            border: 1px solid rgba(180, 67, 44, 0.22);
+            color: var(--accent);
+            font-family: var(--font-serif);
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
         .page-main {
             max-width: var(--container-max);
             margin: 0 auto;
@@ -52,7 +95,7 @@
         /* 出版物报头 */
         .masthead {
             padding-bottom: 22px;
-            border-bottom: 1.5px solid var(--border-ink);
+            border-bottom: 1.5px solid rgba(28, 25, 23, 0.14);
         }
 
         .masthead-top {
@@ -88,10 +131,18 @@
             flex-wrap: wrap;
         }
 
+        .control-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: nowrap;
+            min-width: 0;
+        }
+
         .search-box {
             position: relative;
-            flex: 0 1 320px;
-            min-width: 220px;
+            flex: 0 1 250px;
+            min-width: 175px;
         }
 
         .search-box svg {
@@ -137,17 +188,36 @@
             pointer-events: none;
         }
 
-        /* 头条导读卡片（默认全部文章视图首篇） */
+        /* 头条导读卡片（默认全部文章视图第 1 页首篇，磨砂纸面 + Spotlight 微光） */
         .lead-article {
             margin-top: 28px;
-            background-color: var(--surface-card);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius-md);
+            background-color: var(--ink-card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ink-card-border);
+            border-radius: 14px;
+            box-shadow: var(--ink-card-shadow);
             padding: 34px 36px;
             display: grid;
             grid-template-columns: 156px minmax(0, 1fr);
             gap: 36px;
             align-items: start;
+            transition: border-color 220ms var(--ease-smooth),
+                        box-shadow 260ms var(--ease-expo);
+        }
+
+        .lead-article:hover {
+            border-color: var(--border-strong);
+            box-shadow: 0 18px 44px -16px rgba(28, 25, 23, 0.12),
+                        0 4px 14px -4px rgba(28, 25, 23, 0.05);
+        }
+
+        .lead-article .lead-body {
+            transition: transform 280ms var(--ease-expo);
+        }
+
+        .lead-article:hover .lead-body {
+            transform: translateY(-1px);
         }
 
         .lead-aside {
@@ -198,6 +268,14 @@
             flex-direction: column;
         }
 
+        .lead-title-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
         .lead-title {
             margin: 0;
             font-family: var(--font-serif);
@@ -207,6 +285,10 @@
             letter-spacing: -0.02em;
             color: var(--ink-strong);
             text-wrap: balance;
+        }
+
+        .entry-tags-row {
+            margin-top: 12px;
         }
 
         .lead-title a {
@@ -310,11 +392,11 @@
         }
 
         .read-link svg {
-            transition: transform var(--dur-fast) var(--ease-out);
+            transition: transform 220ms var(--ease-expo);
         }
 
         .read-link:hover svg {
-            transform: translateX(3px);
+            transform: translateX(4px);
         }
 
         .author-ext-link {
@@ -330,25 +412,48 @@
             color: var(--link-hover);
         }
 
-        /* 单栏刊物目录流 */
+        /* 单栏刊物目录流（磨砂宣纸面板，保证背后彩墨透出而正文清晰） */
         .archive-list {
             margin-top: 24px;
-            border-top: 1px solid var(--border);
+            padding: 8px 24px;
+            border-radius: 14px;
+            background-color: var(--ink-card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ink-card-border);
+            box-shadow: var(--ink-card-shadow);
         }
 
         .archive-entry {
+            position: relative;
             display: grid;
             grid-template-columns: 156px minmax(0, 1fr);
             gap: 36px;
-            padding: 26px 16px;
+            padding: 24px 16px;
             margin: 0 -16px;
-            border-bottom: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            transition: background-color var(--dur-fast) var(--ease-out);
+            border-bottom: 1px solid rgba(227, 220, 208, 0.72);
+            border-radius: 10px;
+            transition: background-color 200ms var(--ease-smooth);
+        }
+
+        .archive-entry:last-child {
+            border-bottom: none;
         }
 
         .archive-entry:hover {
-            background-color: var(--surface-hover);
+            background-color: rgba(240, 234, 224, 0.62);
+        }
+
+        .archive-entry .archive-body {
+            transition: transform 260ms var(--ease-expo);
+        }
+
+        .archive-entry:hover .archive-body {
+            transform: translateX(3px);
+        }
+
+        .archive-entry:hover .read-link svg {
+            transform: translateX(4px);
         }
 
         .archive-aside {
@@ -369,6 +474,14 @@
 
         .archive-body {
             min-width: 0;
+        }
+
+        .archive-title-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 4px;
         }
 
         .archive-title {
@@ -416,6 +529,71 @@
             color: var(--ink);
         }
 
+        /* 温润纸感服务端分页栏 */
+        .pagination-bar {
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-info {
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pagination-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background-color: var(--surface-card);
+            color: var(--ink);
+            font-size: var(--text-sm);
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: border-color var(--dur-fast) var(--ease-out),
+                        background-color var(--dur-fast) var(--ease-out),
+                        color var(--dur-fast) var(--ease-out);
+        }
+
+        .page-btn:hover:not(:disabled):not(.is-active) {
+            background-color: var(--surface-hover);
+            border-color: #b7ac9a;
+            color: var(--ink-strong);
+        }
+
+        .page-btn.is-active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--ink-inverse);
+            font-weight: 600;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .page-ellipsis {
+            padding: 0 4px;
+            color: var(--ink-subtle);
+            font-size: var(--text-xs);
+        }
+
         @media (max-width: 760px) {
             .page-main {
                 padding: 28px 16px 64px;
@@ -432,6 +610,10 @@
             .control-bar {
                 flex-direction: column;
                 align-items: stretch;
+            }
+
+            .control-right {
+                width: 100%;
             }
 
             .search-box {
@@ -463,11 +645,15 @@
                 gap: 10px;
             }
 
+            .archive-list {
+                padding: 4px 14px;
+            }
+
             .archive-entry {
                 grid-template-columns: minmax(0, 1fr);
                 gap: 8px;
-                padding: 22px 8px;
-                margin: 0 -8px;
+                padding: 20px 10px;
+                margin: 0 -10px;
             }
 
             .archive-aside {
@@ -477,10 +663,19 @@
                 gap: 4px 12px;
                 padding-top: 0;
             }
+
+            .pagination-bar {
+                justify-content: center;
+            }
         }
     </style>
 </head>
-<body>
+<body class="has-ink-motion" data-motion-mode="subtle">
+
+<div class="ink-backdrop" aria-hidden="true">
+    <canvas id="inkField"></canvas>
+</div>
+<button class="ink-toggle" id="motionToggle" type="button" hidden>暂停动效</button>
 
 <a href="#mainContent" class="skip-link">跳至文章列表</a>
 
@@ -491,6 +686,9 @@
                 <span class="brand-mark" aria-hidden="true">墨</span>
                 <span class="brand-name">墨迹</span>
             </a>
+            <span class="header-divider" aria-hidden="true"></span>
+            <a href="blog_list.html" class="nav-link is-active">文章档案</a>
+            <a href="archive.html" class="nav-link">时间归档</a>
         </div>
 
         <nav class="header-right" aria-label="主导航">
@@ -502,21 +700,28 @@
                 <span>快速检索</span>
                 <span class="cmd-hint">Ctrl K</span>
             </button>
-            <span id="currentUser" class="user-greeting"></span>
-            <a href="blog_edit.html" class="btn btn-primary">
+
+            <a id="currentUserLink" href="profile.html" class="user-profile-link" hidden title="前往个人中心">
+                <span id="userAvatarDot" class="user-avatar-dot" aria-hidden="true">墨</span>
+                <span id="currentUserName">个人中心</span>
+            </a>
+            <a id="writeBtn" href="blog_edit.html" class="btn btn-primary" hidden>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 20h9"/>
                     <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
                 </svg>
                 <span>写文章</span>
             </a>
-            <button id="logoutBtn" class="btn btn-ghost" type="button">退出</button>
+            <button id="logoutBtn" class="btn btn-ghost" type="button" hidden>退出</button>
+
+            <a id="loginNavBtn" href="login.html" class="btn btn-outline">登录</a>
+            <a id="registerNavBtn" href="login.html?mode=register" class="btn btn-primary">注册</a>
         </nav>
     </div>
 </header>
 
 <main id="mainContent" class="page-main">
-    <section class="masthead">
+    <section class="masthead masthead-ink-line ink-reveal" style="--ink-delay: 0ms;">
         <div class="masthead-top">
             <h1>文章档案</h1>
             <span id="countText" class="masthead-count">正在读取</span>
@@ -528,15 +733,34 @@
                 <button type="button" class="segmented-item" data-scope="mine" aria-pressed="false">我的文章</button>
             </div>
 
-            <div class="search-box">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.3-4.3"/>
-                </svg>
-                <label for="searchInput" class="visually-hidden">搜索标题、正文或作者</label>
-                <input id="searchInput" class="search-input" type="search" placeholder="筛选标题、正文或作者" autocomplete="off">
-                <span class="search-kbd" aria-hidden="true">/</span>
+            <div class="control-right">
+                <label for="sortSelect" class="visually-hidden">排序方式</label>
+                <select id="sortSelect" class="select-control" aria-label="文章排序方式">
+                    <option value="latest">最新发布</option>
+                    <option value="views">最多阅读</option>
+                    <option value="updated">最近更新</option>
+                </select>
+
+                <div class="search-box">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <label for="searchInput" class="visually-hidden">搜索标题、摘要、正文或作者</label>
+                    <input id="searchInput" class="search-input" type="search" placeholder="搜索标题、正文或作者" autocomplete="off">
+                    <span class="search-kbd" aria-hidden="true">/</span>
+                </div>
             </div>
+        </div>
+
+        <div id="taxonomyStrip" class="taxonomy-strip" hidden>
+            <div id="categoryPills" class="cat-pills" role="group" aria-label="按分类筛选"></div>
+            <div id="tagBar" class="tag-bar" hidden aria-label="热门标签筛选"></div>
+        </div>
+
+        <div id="activeFilterBar" class="active-filter-bar" hidden>
+            <div id="activeFilterTags" class="active-filter-tags"></div>
+            <button id="clearAllFiltersBtn" type="button" class="entry-op-btn">重置全部筛选</button>
         </div>
     </section>
 
@@ -552,6 +776,11 @@
             <div class="skeleton-line" style="width: 82%;"></div>
         </div>
     </div>
+
+    <nav id="paginationBar" class="pagination-bar" hidden aria-label="文章分页">
+        <span id="paginationInfo" class="pagination-info"></span>
+        <div id="paginationControls" class="pagination-controls"></div>
+    </nav>
 </main>
 
 <footer class="site-footer">
@@ -566,7 +795,7 @@
             <circle cx="11" cy="11" r="8"/>
             <path d="m21 21-4.3-4.3"/>
         </svg>
-        <input id="cmdInput" class="cmd-input" type="text" placeholder="搜索文章标题、作者，或输入“写文章”..." autocomplete="off">
+        <input id="cmdInput" class="cmd-input" type="text" placeholder="搜索文章标题、正文或作者..." autocomplete="off">
         <button id="cmdClose" type="button" class="btn btn-ghost" style="height: 28px; padding: 0 8px;">Esc</button>
     </div>
     <div id="cmdList" class="cmd-list" role="listbox"></div>
@@ -576,19 +805,38 @@
     </div>
 </dialog>
 
-<script src="js/api.js"></script>
-<script src="js/markdown.js"></script>
+<script src="js/api.js?v=20261217"></script>
+<script src="js/markdown.js?v=20261217"></script>
+<script src="js/ink-motion.js?v=20261217"></script>
 <script>
     (function () {
         'use strict';
 
+        const PAGE_SIZE = 6;
+
         const headerEl = document.getElementById('siteHeader');
-        const currentUserEl = document.getElementById('currentUser');
+        const currentUserLink = document.getElementById('currentUserLink');
+        const userAvatarDot = document.getElementById('userAvatarDot');
+        const currentUserName = document.getElementById('currentUserName');
+        const writeBtn = document.getElementById('writeBtn');
         const logoutBtn = document.getElementById('logoutBtn');
+        const loginNavBtn = document.getElementById('loginNavBtn');
+        const registerNavBtn = document.getElementById('registerNavBtn');
+
         const countTextEl = document.getElementById('countText');
         const feedRegion = document.getElementById('feedRegion');
         const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const taxonomyStrip = document.getElementById('taxonomyStrip');
+        const categoryPills = document.getElementById('categoryPills');
+        const tagBar = document.getElementById('tagBar');
+        const activeFilterBar = document.getElementById('activeFilterBar');
+        const activeFilterTags = document.getElementById('activeFilterTags');
+        const clearAllFiltersBtn = document.getElementById('clearAllFiltersBtn');
         const scopeButtons = document.querySelectorAll('.segmented-item[data-scope]');
+        const paginationBar = document.getElementById('paginationBar');
+        const paginationInfo = document.getElementById('paginationInfo');
+        const paginationControls = document.getElementById('paginationControls');
 
         const cmdTrigger = document.getElementById('cmdTrigger');
         const cmdDialog = document.getElementById('cmdDialog');
@@ -597,56 +845,120 @@
         const cmdList = document.getElementById('cmdList');
         const cmdCount = document.getElementById('cmdCount');
 
-        let allEntries = [];
+        let currentUser = null;
         let currentScope = 'all';
         let keyword = '';
+        let currentCategoryId = null;
+        let currentTagId = null;
+        let currentSort = 'latest';
+        let currentYear = null;
+        let currentMonth = null;
+        let categoriesCache = [];
+        let tagsCache = [];
+        let currentPageNum = 1;
+        let lastPageData = null;
+        let searchTimer = null;
+        let cmdSearchTimer = null;
+        let pageLoadSeq = 0;
+        let cmdLoadSeq = 0;
         let cmdItems = [];
         let cmdIndex = 0;
+
+        const eyeIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
 
         Api.bindHeaderScroll(headerEl);
         Api.bindDialogLightDismiss(cmdDialog);
 
+        function isAuthenticated() {
+            return !!currentUser && Api.isLogin();
+        }
+
+        function applyAuthHeader() {
+            const loggedIn = isAuthenticated();
+            currentUserLink.hidden = !loggedIn;
+            writeBtn.hidden = !loggedIn;
+            logoutBtn.hidden = !loggedIn;
+            loginNavBtn.hidden = loggedIn;
+            registerNavBtn.hidden = loggedIn;
+
+            if (loggedIn) {
+                const display = (currentUser.nickname && currentUser.nickname.trim()) || currentUser.userName || '个人中心';
+                currentUserName.textContent = display;
+                userAvatarDot.textContent = display.charAt(0).toUpperCase();
+            }
+        }
+
+        async function syncAuthState() {
+            if (!Api.isLogin()) {
+                currentUser = null;
+                applyAuthHeader();
+                return false;
+            }
+            try {
+                currentUser = await Api.getCurrentUser({ skipAuthRedirect: true });
+                applyAuthHeader();
+                return true;
+            } catch (e) {
+                currentUser = null;
+                applyAuthHeader();
+                return false;
+            }
+        }
+
         logoutBtn.addEventListener('click', async function () {
             const ok = await Api.confirmDialog({
                 title: '退出当前账号',
-                message: '退出后将清除本机登录凭据，未发布的草稿仍会保留在本地浏览器中。',
+                message: '退出后将清除本机登录凭据，可继续以游客身份浏览文章。',
                 cancelText: '留在当前页',
                 confirmText: '确认退出',
                 danger: true
             });
             if (ok) {
-                Api.logout();
+                Api.clearLogin();
+                currentUser = null;
+                applyAuthHeader();
+                if (currentScope === 'mine') {
+                    currentScope = 'all';
+                    syncScopeButtons();
+                }
+                currentPageNum = 1;
+                loadPage();
+                Api.showToast('已退出登录', 'success');
             }
         });
 
-        /* ==================== Ctrl+K 快速检索面板 ==================== */
+        function syncScopeButtons() {
+            scopeButtons.forEach(function (b) {
+                b.setAttribute('aria-pressed', String((b.dataset.scope || 'all') === currentScope));
+            });
+        }
 
-        function renderCmdList() {
+        /* ==================== Ctrl+K 服务端快捷检索面板 ==================== */
+
+        function renderCmdItems(blogs) {
             const q = cmdInput.value.trim().toLowerCase();
-            const actions = [
-                { title: '写一篇新的 Markdown 文章', meta: '写作台', action: function () { location.href = Api.EDIT_PAGE; } }
-            ];
+            const actions = isAuthenticated()
+                ? [
+                    { title: '写一篇新的 Markdown 文章', meta: '写作台', action: function () { location.href = Api.EDIT_PAGE; } },
+                    { title: '浏览全站时间归档与标签云', meta: '时间归档', action: function () { location.href = Api.ARCHIVE_PAGE; } },
+                    { title: '进入个人中心（编辑资料与密码）', meta: '账号设置', action: function () { location.href = Api.PROFILE_PAGE; } }
+                ]
+                : [
+                    { title: '浏览全站时间归档与标签云', meta: '时间归档', action: function () { location.href = Api.ARCHIVE_PAGE; } },
+                    { title: '登录账号以发布文章', meta: '账号入口', action: function () { location.href = Api.LOGIN_PAGE; } },
+                    { title: '注册新账号', meta: '账号入口', action: function () { location.href = Api.LOGIN_PAGE + '?mode=register'; } }
+                ];
 
-            const matchedBlogs = allEntries
-                .filter(function (entry) {
-                    if (!q) {
-                        return true;
+            const matchedBlogs = (blogs || []).map(function (blog) {
+                const authorName = blog.authorName || '匿名作者';
+                return {
+                    title: blog.title,
+                    meta: authorName + ' · ' + Api.formatDate(blog.createTime || blog.updateTime, true),
+                    action: function () {
+                        location.href = Api.DETAIL_PAGE + '?blogId=' + encodeURIComponent(blog.id);
                     }
-                    const t = String(entry.blog.title || '').toLowerCase();
-                    const a = String((entry.author && entry.author.userName) || '').toLowerCase();
-                    const p = MdEngine.stripMarkdown(entry.blog.content).toLowerCase();
-                    return t.includes(q) || a.includes(q) || p.includes(q);
-                })
-                .map(function (entry) {
-                    const authorName = entry.author && entry.author.userName ? entry.author.userName : '匿名作者';
-                    return {
-                        title: entry.blog.title,
-                        meta: authorName + ' · ' + Api.formatDate(entry.blog.updateTime, false),
-                        action: function () {
-                            location.href = Api.DETAIL_PAGE + '?blogId=' + encodeURIComponent(entry.blog.id);
-                        }
-                    };
-                });
+                };
+            });
 
             const matchedActions = actions.filter(function (act) {
                 return !q || act.title.toLowerCase().includes(q) || act.meta.toLowerCase().includes(q);
@@ -680,16 +992,37 @@
             });
         }
 
+        async function fetchCmdList() {
+            const seq = ++cmdLoadSeq;
+            const q = cmdInput.value.trim();
+            cmdList.innerHTML = '<div class="cmd-empty">正在检索文章...</div>';
+            try {
+                const pageData = await Api.getBlogPage({ pageNum: 1, pageSize: 10, keyword: q });
+                if (seq !== cmdLoadSeq) {
+                    return;
+                }
+                renderCmdItems(pageData ? pageData.records : []);
+            } catch (e) {
+                if (seq !== cmdLoadSeq) {
+                    return;
+                }
+                renderCmdItems([]);
+            }
+        }
+
         function openCmdPalette() {
             cmdInput.value = '';
-            renderCmdList();
             cmdDialog.showModal();
             cmdInput.focus();
+            fetchCmdList();
         }
 
         cmdTrigger.addEventListener('click', openCmdPalette);
         cmdClose.addEventListener('click', function () { cmdDialog.close(); });
-        cmdInput.addEventListener('input', renderCmdList);
+        cmdInput.addEventListener('input', function () {
+            clearTimeout(cmdSearchTimer);
+            cmdSearchTimer = setTimeout(fetchCmdList, 220);
+        });
 
         cmdInput.addEventListener('keydown', function (event) {
             if (cmdItems.length === 0) {
@@ -741,24 +1074,274 @@
             }
         });
 
-        /* ==================== 文章筛选与单栏刊物目录流渲染 ==================== */
+        /* ==================== 分类、标签、排序与筛选联动 ==================== */
+
+        function hasActiveFilters() {
+            return !!(keyword || currentScope === 'mine' || currentCategoryId != null || currentTagId != null || currentYear != null);
+        }
+
+        function syncUrlQuery() {
+            const params = new URLSearchParams();
+            if (currentScope === 'mine') {
+                params.set('scope', 'mine');
+            }
+            if (currentCategoryId != null) {
+                params.set('categoryId', String(currentCategoryId));
+            }
+            if (currentTagId != null) {
+                params.set('tagId', String(currentTagId));
+            }
+            if (currentSort && currentSort !== 'latest') {
+                params.set('sort', currentSort);
+            }
+            if (currentYear != null) {
+                params.set('year', String(currentYear));
+                if (currentMonth != null) {
+                    params.set('month', String(currentMonth));
+                }
+            }
+            if (keyword) {
+                params.set('keyword', keyword);
+            }
+            const qs = params.toString();
+            const nextUrl = location.pathname + (qs ? '?' + qs : '');
+            if (history.replaceState) {
+                history.replaceState(null, '', nextUrl);
+            }
+        }
+
+        function renderTaxonomyStrip() {
+            const hasCats = categoriesCache.length > 0;
+            const visibleTags = tagsCache.filter(function (t) {
+                return Number(t.blogCount || 0) > 0 || (currentTagId != null && Number(t.id) === Number(currentTagId));
+            }).slice(0, 14);
+
+            taxonomyStrip.hidden = !hasCats && visibleTags.length === 0;
+
+            if (hasCats) {
+                const allActive = currentCategoryId == null ? ' is-active' : '';
+                let html = '<button type="button" class="cat-pill' + allActive + '" data-cat-id="">全部分类</button>';
+                categoriesCache.forEach(function (cat) {
+                    const active = currentCategoryId != null && Number(cat.id) === Number(currentCategoryId) ? ' is-active' : '';
+                    html += '<button type="button" class="cat-pill' + active + '" data-cat-id="' + Api.escapeHtml(cat.id) + '">' +
+                        '<span>' + Api.escapeHtml(cat.name) + '</span>' +
+                        '<span class="cat-pill-num">' + Number(cat.blogCount || 0) + '</span>' +
+                        '</button>';
+                });
+                categoryPills.innerHTML = html;
+            }
+
+            if (visibleTags.length > 0) {
+                tagBar.hidden = false;
+                let tagHtml = '<span class="tag-bar-label">热门标签</span>';
+                visibleTags.forEach(function (tag) {
+                    const active = currentTagId != null && Number(tag.id) === Number(currentTagId) ? ' is-active' : '';
+                    tagHtml += '<button type="button" class="tag-chip' + active + '" data-tag-id="' + Api.escapeHtml(tag.id) + '">' +
+                        '<span>#' + Api.escapeHtml(tag.name) + '</span>' +
+                        '<span class="tag-chip-count">' + Number(tag.blogCount || 0) + '</span>' +
+                        '</button>';
+                });
+                tagBar.innerHTML = tagHtml;
+            } else {
+                tagBar.hidden = true;
+            }
+        }
+
+        function renderActiveFilterBar() {
+            const pills = [];
+            if (currentCategoryId != null) {
+                const found = categoriesCache.find(function (c) { return Number(c.id) === Number(currentCategoryId); });
+                pills.push({ type: 'category', label: '分类：' + (found ? found.name : ('#' + currentCategoryId)) });
+            }
+            if (currentTagId != null) {
+                const foundTag = tagsCache.find(function (t) { return Number(t.id) === Number(currentTagId); });
+                pills.push({ type: 'tag', label: '标签：#' + (foundTag ? foundTag.name : currentTagId) });
+            }
+            if (currentYear != null) {
+                pills.push({
+                    type: 'time',
+                    label: '归档：' + currentYear + ' 年' + (currentMonth != null ? (' ' + currentMonth + ' 月') : '')
+                });
+            }
+            if (keyword) {
+                pills.push({ type: 'keyword', label: '关键词：“' + keyword + '”' });
+            }
+
+            if (pills.length === 0) {
+                activeFilterBar.hidden = true;
+                return;
+            }
+            activeFilterBar.hidden = false;
+            activeFilterTags.innerHTML = '<span>当前筛选：</span>' + pills.map(function (p) {
+                return '<span class="filter-pill-active">' +
+                    '<span>' + Api.escapeHtml(p.label) + '</span>' +
+                    '<button type="button" class="filter-pill-clear" data-clear-type="' + p.type + '" aria-label="清除此筛选">×</button>' +
+                    '</span>';
+            }).join('');
+        }
+
+        function resetAllFilters() {
+            searchInput.value = '';
+            keyword = '';
+            currentScope = 'all';
+            currentCategoryId = null;
+            currentTagId = null;
+            currentYear = null;
+            currentMonth = null;
+            currentPageNum = 1;
+            syncScopeButtons();
+            renderTaxonomyStrip();
+            renderActiveFilterBar();
+            syncUrlQuery();
+            loadPage();
+        }
+
+        async function loadTaxonomy() {
+            try {
+                const results = await Promise.all([
+                    Api.getCategories().catch(function () { return []; }),
+                    Api.getTags(false).catch(function () { return []; })
+                ]);
+                categoriesCache = Array.isArray(results[0]) ? results[0] : [];
+                tagsCache = Array.isArray(results[1]) ? results[1] : [];
+                renderTaxonomyStrip();
+                renderActiveFilterBar();
+            } catch (e) {
+                // 静默忽略分类标签加载失败
+            }
+        }
+
+        categoryPills.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-cat-id]');
+            if (!btn) {
+                return;
+            }
+            const raw = btn.dataset.catId;
+            const nextId = raw ? Number(raw) : null;
+            currentCategoryId = (currentCategoryId != null && nextId === currentCategoryId) ? null : nextId;
+            currentPageNum = 1;
+            renderTaxonomyStrip();
+            renderActiveFilterBar();
+            syncUrlQuery();
+            loadPage();
+        });
+
+        tagBar.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-tag-id]');
+            if (!btn) {
+                return;
+            }
+            const clickedId = Number(btn.dataset.tagId);
+            currentTagId = (currentTagId != null && clickedId === currentTagId) ? null : clickedId;
+            currentPageNum = 1;
+            renderTaxonomyStrip();
+            renderActiveFilterBar();
+            syncUrlQuery();
+            loadPage();
+        });
+
+        activeFilterTags.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-clear-type]');
+            if (!btn) {
+                return;
+            }
+            const type = btn.dataset.clearType;
+            if (type === 'category') {
+                currentCategoryId = null;
+            } else if (type === 'tag') {
+                currentTagId = null;
+            } else if (type === 'time') {
+                currentYear = null;
+                currentMonth = null;
+            } else if (type === 'keyword') {
+                keyword = '';
+                searchInput.value = '';
+            }
+            currentPageNum = 1;
+            renderTaxonomyStrip();
+            renderActiveFilterBar();
+            syncUrlQuery();
+            loadPage();
+        });
+
+        clearAllFiltersBtn.addEventListener('click', resetAllFilters);
+
+        sortSelect.addEventListener('change', function () {
+            currentSort = sortSelect.value || 'latest';
+            currentPageNum = 1;
+            syncUrlQuery();
+            loadPage();
+        });
 
         scopeButtons.forEach(function (btn) {
             btn.addEventListener('click', function () {
-                currentScope = btn.dataset.scope || 'all';
-                scopeButtons.forEach(function (b) {
-                    b.setAttribute('aria-pressed', String(b === btn));
-                });
-                renderFeed();
+                const nextScope = btn.dataset.scope || 'all';
+                if (nextScope === 'mine' && !isAuthenticated()) {
+                    Api.showToast('请先登录查看我的文章', 'error');
+                    setTimeout(function () {
+                        location.href = Api.LOGIN_PAGE + '?from=' + encodeURIComponent('blog_list.html?scope=mine');
+                    }, 450);
+                    return;
+                }
+                if (nextScope === currentScope) {
+                    return;
+                }
+                currentScope = nextScope;
+                currentPageNum = 1;
+                syncScopeButtons();
+                syncUrlQuery();
+                loadPage();
             });
         });
 
         searchInput.addEventListener('input', function () {
-            keyword = searchInput.value.trim().toLowerCase();
-            renderFeed();
+            keyword = searchInput.value.trim();
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () {
+                currentPageNum = 1;
+                renderActiveFilterBar();
+                syncUrlQuery();
+                loadPage();
+            }, 280);
+        });
+
+        searchInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                clearTimeout(searchTimer);
+                keyword = searchInput.value.trim();
+                currentPageNum = 1;
+                renderActiveFilterBar();
+                syncUrlQuery();
+                loadPage();
+            }
         });
 
         feedRegion.addEventListener('click', async function (event) {
+            const catBtn = event.target.closest('button[data-filter-cat]');
+            if (catBtn) {
+                currentCategoryId = Number(catBtn.dataset.filterCat);
+                currentPageNum = 1;
+                renderTaxonomyStrip();
+                renderActiveFilterBar();
+                syncUrlQuery();
+                loadPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            const tagBtn = event.target.closest('button[data-filter-tag]');
+            if (tagBtn) {
+                currentTagId = Number(tagBtn.dataset.filterTag);
+                currentPageNum = 1;
+                renderTaxonomyStrip();
+                renderActiveFilterBar();
+                syncUrlQuery();
+                loadPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
             const btn = event.target.closest('button[data-action="delete"]');
             if (!btn || btn.disabled) {
                 return;
@@ -782,10 +1365,10 @@
             try {
                 await Api.deleteBlog(blogId);
                 Api.clearEditDraft(blogId);
-                allEntries = allEntries.filter(function (item) {
-                    return String(item.blog.id) !== String(blogId);
-                });
-                renderFeed();
+                if (lastPageData && lastPageData.records && lastPageData.records.length <= 1 && currentPageNum > 1) {
+                    currentPageNum -= 1;
+                }
+                await Promise.all([loadPage(), loadTaxonomy()]);
                 Api.showToast('文章已删除', 'success');
             } catch (e) {
                 Api.showToast(e.message || '删除失败，请稍后重试', 'error');
@@ -794,7 +1377,22 @@
             }
         });
 
+        paginationControls.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) {
+                return;
+            }
+            const targetPage = Number(btn.dataset.page);
+            if (!Number.isFinite(targetPage) || targetPage === currentPageNum) {
+                return;
+            }
+            currentPageNum = targetPage;
+            loadPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
         function renderEmpty(title, desc, actionHtml, isError) {
+            paginationBar.hidden = true;
             feedRegion.innerHTML = '' +
                 '<div class="state-panel' + (isError ? ' is-error' : '') + '" style="margin-top: 28px;">' +
                 '  <h2 class="state-title">' + Api.escapeHtml(title) + '</h2>' +
@@ -803,18 +1401,16 @@
                 '</div>';
         }
 
-        function buildAuthorLink(author) {
-            const safeUrl = Api.safeExternalUrl(author && author.githubUrl);
+        function buildAuthorLink(githubUrl) {
+            const safeUrl = Api.safeExternalUrl(githubUrl);
             if (!safeUrl) {
                 return '';
             }
             return '<a class="author-ext-link" href="' + Api.escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">代码仓库</a>';
         }
 
-        function buildOwnerActions(entry) {
-            const blog = entry.blog;
-            const ownerId = blog.userId != null ? blog.userId : (entry.author && entry.author.id);
-            if (!Api.isCurrentUser(ownerId)) {
+        function buildOwnerActions(blog) {
+            if (!isAuthenticated() || !Api.isCurrentUser(blog.userId)) {
                 return '';
             }
             const editUrl = Api.EDIT_PAGE + '?blogId=' + encodeURIComponent(blog.id);
@@ -835,38 +1431,82 @@
 
         const arrowIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
-        function renderLead(entry) {
-            const blog = entry.blog;
-            const author = entry.author;
-            const authorName = author && author.userName ? author.userName : '匿名作者';
+        function resolveBlogSummary(blog) {
+            if (blog.summary && blog.summary.trim()) {
+                return blog.summary.trim();
+            }
+            return MdEngine.stripMarkdown(blog.content) || '暂无正文摘录。';
+        }
+
+        function resolveBlogStats(blog) {
+            if (blog.wordCount != null && Number(blog.wordCount) > 0) {
+                const chars = Number(blog.wordCount);
+                return { chars: chars, minutes: Api.estimateMinutes(chars) };
+            }
+            return MdEngine.getStats(blog.content);
+        }
+
+        function buildCategoryBadge(blog) {
+            if (!blog.categoryId || !blog.categoryName) {
+                return '';
+            }
+            return '<button type="button" class="cat-badge" data-filter-cat="' + Api.escapeHtml(blog.categoryId) + '">' +
+                Api.escapeHtml(blog.categoryName) + '</button>';
+        }
+
+        function buildTagsRow(blog) {
+            const tags = Array.isArray(blog.tags) ? blog.tags : [];
+            if (tags.length === 0) {
+                return '';
+            }
+            return '<div class="tag-list entry-tags-row">' + tags.map(function (t) {
+                return '<button type="button" class="tag-chip" data-filter-tag="' + Api.escapeHtml(t.id) + '">#' + Api.escapeHtml(t.name) + '</button>';
+            }).join('') + '</div>';
+        }
+
+        function buildAuthorAnchor(blog, extraClass) {
+            const authorName = blog.authorName || '匿名作者';
+            if (blog.userId == null) {
+                return '<span class="' + extraClass + '">' + Api.escapeHtml(authorName) + '</span>';
+            }
+            return '<a class="author-link ' + extraClass + '" href="' + Api.authorPageUrl(blog.userId) + '" title="查看作者主页">' +
+                Api.escapeHtml(authorName) + '</a>';
+        }
+
+        function renderLead(blog) {
             const detailUrl = Api.DETAIL_PAGE + '?blogId=' + encodeURIComponent(blog.id);
-            const excerpt = MdEngine.stripMarkdown(blog.content) || '暂无正文摘录。';
-            const stats = MdEngine.getStats(blog.content);
-            const dateMark = extractDayAndYear(blog.updateTime);
+            const excerpt = resolveBlogSummary(blog);
+            const stats = resolveBlogStats(blog);
+            const displayTime = blog.createTime || blog.updateTime;
+            const dateMark = extractDayAndYear(displayTime);
+            const viewCount = Number(blog.viewCount || 0);
 
             return '' +
-                '<article class="lead-article">' +
+                '<article class="lead-article spotlight-card">' +
                 '  <div class="lead-aside">' +
                 '    <div>' +
                 '      <div class="lead-date-day">' + Api.escapeHtml(dateMark.day) + '</div>' +
                 '      <div class="lead-date-year">' + Api.escapeHtml(dateMark.year) + ' · 最新刊载</div>' +
                 '    </div>' +
                 '    <div class="lead-aside-meta">' +
-                '      <span class="lead-author">' + Api.escapeHtml(authorName) + '</span>' +
-                buildAuthorLink(author) +
+                buildAuthorAnchor(blog, 'lead-author') +
+                buildAuthorLink(blog.authorGithubUrl) +
                 '    </div>' +
                 '  </div>' +
                 '  <div class="lead-body">' +
-                '    <h2 class="lead-title"><a href="' + detailUrl + '">' + Api.escapeHtml(blog.title) + '</a></h2>' +
+                (blog.categoryName ? '<div class="lead-title-row">' + buildCategoryBadge(blog) + '</div>' : '') +
+                '    <h2 class="lead-title"><a class="ink-underline-link" href="' + detailUrl + '">' + Api.escapeHtml(blog.title) + '</a></h2>' +
                 '    <p class="lead-excerpt">' + Api.escapeHtml(excerpt) + '</p>' +
+                buildTagsRow(blog) +
                 '    <div class="entry-footer">' +
                 '      <div class="entry-meta-inline tabular">' +
-                '        <time>' + Api.escapeHtml(Api.formatDate(blog.updateTime, true)) + '</time>' +
+                '        <time>' + Api.escapeHtml(Api.formatDate(displayTime, true)) + '</time>' +
+                '        <span class="metric-inline">' + eyeIcon + '<span>' + Api.formatCount(viewCount) + ' 阅读</span></span>' +
                 '        <span>' + stats.chars + ' 字</span>' +
-                '        <span>约 ' + stats.minutes + ' 分钟阅读</span>' +
+                '        <span>约 ' + stats.minutes + ' 分钟</span>' +
                 '      </div>' +
                 '      <div class="entry-actions">' +
-                buildOwnerActions(entry) +
+                buildOwnerActions(blog) +
                 '        <a class="read-link" href="' + detailUrl + '"><span>阅读全文</span>' + arrowIcon + '</a>' +
                 '      </div>' +
                 '    </div>' +
@@ -874,30 +1514,38 @@
                 '</article>';
         }
 
-        function renderEntry(entry) {
-            const blog = entry.blog;
-            const author = entry.author;
-            const authorName = author && author.userName ? author.userName : '匿名作者';
+        function renderEntry(blog) {
             const detailUrl = Api.DETAIL_PAGE + '?blogId=' + encodeURIComponent(blog.id);
-            const excerpt = MdEngine.stripMarkdown(blog.content) || '暂无正文摘录。';
-            const stats = MdEngine.getStats(blog.content);
+            const excerpt = resolveBlogSummary(blog);
+            const stats = resolveBlogStats(blog);
+            const displayTime = blog.createTime || blog.updateTime;
+            const viewCount = Number(blog.viewCount || 0);
+            const showUpdated = currentSort === 'updated' && blog.updateTime && blog.createTime && blog.updateTime !== blog.createTime;
+            const timeLabel = showUpdated
+                ? ('更新于 ' + Api.formatDate(blog.updateTime, true))
+                : Api.formatDate(displayTime, true);
 
             return '' +
                 '<article class="archive-entry">' +
                 '  <div class="archive-aside">' +
-                '    <time class="archive-date">' + Api.escapeHtml(Api.formatDate(blog.updateTime, false)) + '</time>' +
-                '    <span>' + stats.chars + ' 字 · 约 ' + stats.minutes + ' 分钟</span>' +
+                '    <time class="archive-date">' + Api.escapeHtml(timeLabel) + '</time>' +
+                '    <span class="metric-inline">' + eyeIcon + '<span>' + Api.formatCount(viewCount) + ' 阅读</span></span>' +
+                '    <span>' + stats.chars + ' 字 · ' + stats.minutes + ' 分钟</span>' +
                 '  </div>' +
                 '  <div class="archive-body">' +
-                '    <h2 class="archive-title"><a href="' + detailUrl + '">' + Api.escapeHtml(blog.title) + '</a></h2>' +
+                '    <div class="archive-title-row">' +
+                buildCategoryBadge(blog) +
+                '      <h2 class="archive-title"><a class="ink-underline-link" href="' + detailUrl + '">' + Api.escapeHtml(blog.title) + '</a></h2>' +
+                '    </div>' +
                 '    <p class="archive-excerpt">' + Api.escapeHtml(excerpt) + '</p>' +
+                buildTagsRow(blog) +
                 '    <div class="archive-foot">' +
                 '      <div class="entry-meta-inline">' +
-                '        <span class="archive-author">' + Api.escapeHtml(authorName) + '</span>' +
-                buildAuthorLink(author) +
+                buildAuthorAnchor(blog, 'archive-author') +
+                buildAuthorLink(blog.authorGithubUrl) +
                 '      </div>' +
                 '      <div class="entry-actions">' +
-                buildOwnerActions(entry) +
+                buildOwnerActions(blog) +
                 '        <a class="read-link" href="' + detailUrl + '"><span>阅读全文</span>' + arrowIcon + '</a>' +
                 '      </div>' +
                 '    </div>' +
@@ -905,127 +1553,186 @@
                 '</article>';
         }
 
-        function renderFeed() {
-            const myId = Api.getUserId();
-            const filtered = allEntries.filter(function (entry) {
-                if (currentScope === 'mine' && myId !== null) {
-                    const authorId = entry.blog.userId != null ? entry.blog.userId : (entry.author && entry.author.id);
-                    if (Number(authorId) !== Number(myId)) {
-                        return false;
-                    }
+        function buildPageNumbers(current, totalPages) {
+            if (totalPages <= 7) {
+                const arr = [];
+                for (let i = 1; i <= totalPages; i++) {
+                    arr.push(i);
                 }
-                if (keyword) {
-                    const title = String(entry.blog.title || '').toLowerCase();
-                    const plain = MdEngine.stripMarkdown(entry.blog.content).toLowerCase();
-                    const authorName = String((entry.author && entry.author.userName) || '').toLowerCase();
-                    return title.includes(keyword) || plain.includes(keyword) || authorName.includes(keyword);
-                }
-                return true;
-            });
+                return arr;
+            }
+            const pages = [1];
+            const start = Math.max(2, current - 1);
+            const end = Math.min(totalPages - 1, current + 1);
+            if (start > 2) {
+                pages.push('...');
+            }
+            for (let i = start; i <= end; i++) {
+                pages.push(i);
+            }
+            if (end < totalPages - 1) {
+                pages.push('...');
+            }
+            pages.push(totalPages);
+            return pages;
+        }
 
-            if (allEntries.length === 0) {
-                countTextEl.textContent = '共 0 篇';
-                renderEmpty(
-                    '档案尚为空白',
-                    '前往 Markdown 写作台，记录并发布你的第一篇文章。',
-                    '<a href="blog_edit.html" class="btn btn-primary">开始写作</a>',
-                    false
-                );
+        function renderPagination(pageData) {
+            const total = Number(pageData.total || 0);
+            const pages = Number(pageData.pages || 0);
+            const pageNum = Number(pageData.pageNum || 1);
+
+            if (total === 0 || pages <= 1) {
+                paginationBar.hidden = true;
                 return;
             }
 
-            if (filtered.length === 0) {
-                countTextEl.textContent = '匹配 0 篇';
-                const emptyTitle = currentScope === 'mine' && !keyword ? '你还没有发布过文章' : '没有找到匹配的文章';
-                const emptyDesc = currentScope === 'mine' && !keyword
+            paginationBar.hidden = false;
+            paginationInfo.textContent = '第 ' + pageNum + ' / ' + pages + ' 页 · 共 ' + total + ' 篇';
+
+            const nums = buildPageNumbers(pageNum, pages);
+            let html = '<button type="button" class="page-btn" data-page="' + (pageNum - 1) + '"' + (pageData.hasPrev ? '' : ' disabled') + '>上一页</button>';
+            nums.forEach(function (item) {
+                if (item === '...') {
+                    html += '<span class="page-ellipsis" aria-hidden="true">…</span>';
+                } else {
+                    const activeCls = item === pageNum ? ' is-active' : '';
+                    const ariaCurrent = item === pageNum ? ' aria-current="page"' : '';
+                    html += '<button type="button" class="page-btn' + activeCls + '" data-page="' + item + '"' + ariaCurrent + '>' + item + '</button>';
+                }
+            });
+            html += '<button type="button" class="page-btn" data-page="' + (pageNum + 1) + '"' + (pageData.hasNext ? '' : ' disabled') + '>下一页</button>';
+
+            paginationControls.innerHTML = html;
+        }
+
+        function renderPage(pageData) {
+            lastPageData = pageData;
+            const records = (pageData && pageData.records) || [];
+            const total = Number((pageData && pageData.total) || 0);
+
+            if (total === 0) {
+                const isFiltered = hasActiveFilters();
+                countTextEl.textContent = isFiltered ? '匹配 0 篇' : '共 0 篇';
+
+                if (!isFiltered) {
+                    const actionHtml = isAuthenticated()
+                        ? '<a href="blog_edit.html" class="btn btn-primary">开始写作</a>'
+                        : '<a href="login.html" class="btn btn-primary">登录后开始写作</a>';
+                    renderEmpty('档案尚为空白', '前往 Markdown 写作台，记录并发布第一篇文章。', actionHtml, false);
+                    return;
+                }
+
+                const onlyMine = currentScope === 'mine' && !keyword && currentCategoryId == null && currentTagId == null && currentYear == null;
+                const emptyTitle = onlyMine ? '你还没有发布过文章' : '没有找到匹配的文章';
+                const emptyDesc = onlyMine
                     ? '点击右上角“写文章”进入 Markdown 写作台开始创作。'
-                    : '可以尝试更换关键词，或切回“全部文章”继续浏览。';
-                renderEmpty(
-                    emptyTitle,
-                    emptyDesc,
-                    '<button type="button" id="resetFilterBtn" class="btn btn-outline">恢复全部文章</button>',
-                    false
-                );
+                    : '可以尝试更换关键词、分类或标签筛选条件。';
+                const emptyAction = onlyMine
+                    ? '<a href="blog_edit.html" class="btn btn-primary">去写第一篇文章</a>'
+                    : '<button type="button" id="resetFilterBtn" class="btn btn-outline">恢复全部文章</button>';
+                renderEmpty(emptyTitle, emptyDesc, emptyAction, false);
+
                 const resetBtn = document.getElementById('resetFilterBtn');
                 if (resetBtn) {
-                    resetBtn.addEventListener('click', function () {
-                        searchInput.value = '';
-                        keyword = '';
-                        currentScope = 'all';
-                        scopeButtons.forEach(function (b) {
-                            b.setAttribute('aria-pressed', String(b.dataset.scope === 'all'));
-                        });
-                        renderFeed();
-                    });
+                    resetBtn.addEventListener('click', resetAllFilters);
                 }
                 return;
             }
 
-            countTextEl.textContent = keyword || currentScope === 'mine'
-                ? '匹配 ' + filtered.length + ' / 共 ' + allEntries.length + ' 篇'
-                : '共 ' + filtered.length + ' 篇';
+            countTextEl.textContent = hasActiveFilters()
+                ? '匹配 ' + total + ' 篇'
+                : '共 ' + total + ' 篇';
 
-            const showLead = !keyword && currentScope === 'all';
+            const showLead = !hasActiveFilters() && currentSort === 'latest' && currentPageNum === 1 && records.length > 0;
             let html = '';
             if (showLead) {
-                html += renderLead(filtered[0]);
-                const rest = filtered.slice(1);
+                html += renderLead(records[0]);
+                const rest = records.slice(1);
                 if (rest.length > 0) {
                     html += '<div class="archive-list">' + rest.map(renderEntry).join('') + '</div>';
                 }
             } else {
-                html += '<div class="archive-list">' + filtered.map(renderEntry).join('') + '</div>';
+                html += '<div class="archive-list">' + records.map(renderEntry).join('') + '</div>';
             }
             feedRegion.innerHTML = html;
+            if (window.InkMotion) {
+                InkMotion.revealStagger(feedRegion, '.lead-article, .archive-entry', { step: 38, maxDelay: 220 });
+            }
+            renderPagination(pageData);
         }
 
-        async function loadCurrentUser() {
-            const userId = Api.getUserId();
-            if (userId === null) {
-                return;
-            }
+        async function loadPage() {
+            const seq = ++pageLoadSeq;
             try {
-                const user = await Api.getUserInfo(userId);
-                if (user && user.userName) {
-                    currentUserEl.textContent = user.userName;
+                const pageData = await Api.getBlogPage({
+                    pageNum: currentPageNum,
+                    pageSize: PAGE_SIZE,
+                    keyword: keyword,
+                    mine: currentScope === 'mine',
+                    categoryId: currentCategoryId,
+                    tagId: currentTagId,
+                    sort: currentSort,
+                    year: currentYear,
+                    month: currentMonth
+                });
+                if (seq !== pageLoadSeq) {
+                    return;
                 }
+                if (pageData && pageData.pages > 0 && currentPageNum > pageData.pages) {
+                    currentPageNum = pageData.pages;
+                    await loadPage();
+                    return;
+                }
+                renderPage(pageData);
             } catch (e) {
-                // 不阻塞主列表渲染
-            }
-        }
-
-        async function loadBlogs() {
-            const blogs = await Api.getBlogList();
-            if (!blogs || blogs.length === 0) {
-                allEntries = [];
-                renderFeed();
-                return;
-            }
-
-            allEntries = await Promise.all(blogs.map(async function (blog) {
-                let author = null;
-                try {
-                    author = await Api.getAuthorInfo(blog.id);
-                } catch (e) {
-                    author = null;
+                if (seq !== pageLoadSeq) {
+                    return;
                 }
-                return { blog: blog, author: author };
-            }));
-
-            renderFeed();
+                countTextEl.textContent = '加载失败';
+                renderEmpty(
+                    '无法读取文章列表',
+                    e.message || '请确认后端服务与数据库已启动。',
+                    '<button type="button" class="btn btn-outline" onclick="location.reload()">重新加载</button>',
+                    true
+                );
+            }
         }
 
         (async function init() {
-            if (!Api.requireLogin()) {
-                return;
+            const loggedIn = await syncAuthState();
+            const qs = new URLSearchParams(location.search);
+            const scopeParam = qs.get('scope');
+            if (scopeParam === 'mine') {
+                if (!loggedIn) {
+                    location.replace(Api.LOGIN_PAGE + '?from=' + encodeURIComponent('blog_list.html?scope=mine'));
+                    return;
+                }
+                currentScope = 'mine';
+                syncScopeButtons();
             }
-            loadCurrentUser();
-            try {
-                await loadBlogs();
-            } catch (e) {
-                countTextEl.textContent = '加载失败';
-                renderEmpty('无法读取文章列表', e.message || '请确认后端服务与数据库已启动。', '<button type="button" class="btn btn-outline" onclick="location.reload()">重新加载</button>', true);
+            if (qs.get('categoryId') && /^\d+$/.test(qs.get('categoryId'))) {
+                currentCategoryId = Number(qs.get('categoryId'));
             }
+            if (qs.get('tagId') && /^\d+$/.test(qs.get('tagId'))) {
+                currentTagId = Number(qs.get('tagId'));
+            }
+            if (qs.get('sort') && ['latest', 'views', 'updated'].includes(qs.get('sort'))) {
+                currentSort = qs.get('sort');
+                sortSelect.value = currentSort;
+            }
+            if (qs.get('year') && /^\d{4}$/.test(qs.get('year'))) {
+                currentYear = Number(qs.get('year'));
+                if (qs.get('month') && /^\d{1,2}$/.test(qs.get('month'))) {
+                    currentMonth = Number(qs.get('month'));
+                }
+            }
+            if (qs.get('keyword')) {
+                keyword = qs.get('keyword').trim();
+                searchInput.value = keyword;
+            }
+
+            await Promise.all([loadTaxonomy(), loadPage()]);
         })();
     })();
 </script>

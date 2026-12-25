@@ -16,6 +16,9 @@
     const LIST_PAGE = 'blog_list.html';
     const DETAIL_PAGE = 'blog_detail.html';
     const EDIT_PAGE = 'blog_edit.html';
+    const PROFILE_PAGE = 'profile.html';
+    const AUTHOR_PAGE = 'author.html';
+    const ARCHIVE_PAGE = 'archive.html';
 
     let redirecting = false;
 
@@ -112,7 +115,11 @@
         }
 
         if (response.status === 401) {
-            redirectToLogin();
+            if (opts.skipAuthRedirect) {
+                clearLogin();
+            } else {
+                redirectToLogin();
+            }
             throw new Error('登录已失效，请重新登录');
         }
 
@@ -132,10 +139,26 @@
     /* ==================== 业务接口 ==================== */
 
     const api = {
-        login: function (userName, password) {
+        getCaptcha: function () {
+            return request('/user/captcha', { method: 'GET' });
+        },
+
+        login: function (userName, password, captchaKey, captchaCode) {
             return request('/user/login', {
                 method: 'POST',
-                body: JSON.stringify({ userName: userName, password: password })
+                body: JSON.stringify({
+                    userName: userName,
+                    password: password,
+                    captchaKey: captchaKey,
+                    captchaCode: captchaCode
+                })
+            });
+        },
+
+        register: function (payload) {
+            return request('/user/register', {
+                method: 'POST',
+                body: JSON.stringify(payload)
             });
         },
 
@@ -143,19 +166,103 @@
             return request('/blog/getList', { method: 'GET' });
         },
 
+        getBlogPage: function (params) {
+            const query = new URLSearchParams();
+            if (params) {
+                if (params.pageNum != null) {
+                    query.set('pageNum', String(params.pageNum));
+                }
+                if (params.pageSize != null) {
+                    query.set('pageSize', String(params.pageSize));
+                }
+                if (params.keyword != null && String(params.keyword).trim() !== '') {
+                    query.set('keyword', String(params.keyword).trim());
+                }
+                if (params.mine) {
+                    query.set('mine', 'true');
+                }
+                if (params.authorId != null && params.authorId !== '') {
+                    query.set('authorId', String(params.authorId));
+                }
+                if (params.categoryId != null && params.categoryId !== '') {
+                    query.set('categoryId', String(params.categoryId));
+                }
+                if (params.tagId != null && params.tagId !== '') {
+                    query.set('tagId', String(params.tagId));
+                }
+                if (params.sort) {
+                    query.set('sort', String(params.sort));
+                }
+                if (params.year != null && params.year !== '') {
+                    query.set('year', String(params.year));
+                }
+                if (params.month != null && params.month !== '') {
+                    query.set('month', String(params.month));
+                }
+            }
+            const qs = query.toString();
+            return request('/blog/getPage' + (qs ? '?' + qs : ''), { method: 'GET' });
+        },
+
         getBlogDetail: function (blogId) {
             return request('/blog/getBlogDetail?blogId=' + encodeURIComponent(blogId), { method: 'GET' });
         },
 
-        addBlog: async function (payload) {
-            const userId = payload && payload.userId != null ? payload.userId : getUserId();
-            const result = await request('/blog/addBlog', {
+        getBlogArchive: function (params) {
+            const query = new URLSearchParams();
+            if (params) {
+                if (params.authorId != null && params.authorId !== '') {
+                    query.set('authorId', String(params.authorId));
+                }
+                if (params.categoryId != null && params.categoryId !== '') {
+                    query.set('categoryId', String(params.categoryId));
+                }
+                if (params.tagId != null && params.tagId !== '') {
+                    query.set('tagId', String(params.tagId));
+                }
+            }
+            const qs = query.toString();
+            return request('/blog/archive' + (qs ? '?' + qs : ''), { method: 'GET' });
+        },
+
+        getCategories: function () {
+            return request('/category/list', { method: 'GET' });
+        },
+
+        createCategory: function (payload) {
+            return request('/category/create', {
                 method: 'POST',
                 body: JSON.stringify({
-                    userId: userId,
-                    title: payload.title,
-                    content: payload.content
+                    name: payload.name,
+                    description: payload.description || null
                 })
+            });
+        },
+
+        getTags: function (onlyUsed) {
+            const qs = onlyUsed ? '?onlyUsed=true' : '';
+            return request('/tag/list' + qs, { method: 'GET' });
+        },
+
+        addBlog: async function (payload) {
+            const userId = payload && payload.userId != null ? payload.userId : getUserId();
+            const body = {
+                userId: userId,
+                title: payload.title,
+                content: payload.content
+            };
+            if (payload.categoryId != null && payload.categoryId !== '') {
+                body.categoryId = Number(payload.categoryId);
+            }
+            if (payload.summary != null) {
+                body.summary = payload.summary;
+            }
+            if (Array.isArray(payload.tags)) {
+                body.tags = payload.tags;
+            }
+            const result = await request('/blog/addBlog', {
+                method: 'POST',
+                body: JSON.stringify(body)
             });
             if (result === false) {
                 throw new Error('发布失败，请稍后重试');
@@ -164,13 +271,30 @@
         },
 
         updateBlog: async function (payload) {
+            const body = {
+                id: Number(payload.id),
+                title: payload.title,
+                content: payload.content
+            };
+            if (payload.updateMeta) {
+                body.updateMeta = true;
+                body.categoryId = payload.categoryId != null && payload.categoryId !== '' ? Number(payload.categoryId) : null;
+                body.summary = payload.summary != null ? payload.summary : '';
+                body.tags = Array.isArray(payload.tags) ? payload.tags : [];
+            } else {
+                if (payload.categoryId != null && payload.categoryId !== '') {
+                    body.categoryId = Number(payload.categoryId);
+                }
+                if (payload.summary != null) {
+                    body.summary = payload.summary;
+                }
+                if (Array.isArray(payload.tags)) {
+                    body.tags = payload.tags;
+                }
+            }
             const result = await request('/blog/update', {
                 method: 'POST',
-                body: JSON.stringify({
-                    id: Number(payload.id),
-                    title: payload.title,
-                    content: payload.content
-                })
+                body: JSON.stringify(body)
             });
             if (result === false) {
                 throw new Error('保存修改失败，请确认文章状态后重试');
@@ -194,6 +318,146 @@
 
         getAuthorInfo: function (blogId) {
             return request('/user/getAuthorInfo?blogId=' + encodeURIComponent(blogId), { method: 'GET' });
+        },
+
+        getCurrentUser: function (options) {
+            return request('/user/getCurrentUser', Object.assign({ method: 'GET' }, options || {}));
+        },
+
+        updateProfile: function (payload) {
+            return request('/user/updateProfile', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+        },
+
+        changePassword: function (payload) {
+            return request('/user/changePassword', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+        },
+
+        getAiStatus: function () {
+            return request('/ai/status', { method: 'GET' });
+        },
+
+        suggestBlogMeta: function (payload) {
+            return request('/ai/suggest-meta', {
+                method: 'POST',
+                body: JSON.stringify({
+                    title: payload.title || '',
+                    content: payload.content || ''
+                })
+            });
+        },
+
+        /**
+         * POST SSE 流式调用 AI 写作助手（携带 Authorization，支持 AbortSignal 中断）
+         */
+        streamAiWrite: async function (payload, callbacks) {
+            const cb = callbacks || {};
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'text/event-stream'
+            };
+            const token = getToken();
+            if (token) {
+                headers['Authorization'] = 'Bearer ' + token;
+            }
+
+            let response;
+            try {
+                response = await fetch('/ai/write/stream', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(payload || {}),
+                    signal: cb.signal
+                });
+            } catch (e) {
+                if (e && e.name === 'AbortError') {
+                    return;
+                }
+                throw new Error('网络异常，请确认后端服务已启动');
+            }
+
+            if (response.status === 401) {
+                redirectToLogin();
+                throw new Error('登录已失效，请重新登录');
+            }
+
+            const contentType = (response.headers.get('content-type') || '').toLowerCase();
+            if (!response.ok || !contentType.includes('text/event-stream')) {
+                let errMsg = 'AI 生成失败（HTTP ' + response.status + '）';
+                try {
+                    const body = await response.json();
+                    if (body && body.msg) {
+                        errMsg = body.msg;
+                    }
+                } catch (e) {
+                    // 忽略非 JSON 错误体
+                }
+                throw new Error(errMsg);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+
+            function processFrame(rawFrame) {
+                if (!rawFrame.trim()) {
+                    return;
+                }
+                let eventName = 'message';
+                const dataLines = [];
+                rawFrame.split(/\r?\n/).forEach(function (line) {
+                    if (line.startsWith('event:')) {
+                        eventName = line.slice(6).trim();
+                    } else if (line.startsWith('data:')) {
+                        dataLines.push(line.slice(5).trim());
+                    }
+                });
+                const rawData = dataLines.join('\n');
+                if (!rawData) {
+                    return;
+                }
+                let parsed = null;
+                try {
+                    parsed = JSON.parse(rawData);
+                } catch (e) {
+                    parsed = { content: rawData };
+                }
+
+                if (eventName === 'delta') {
+                    if (cb.onDelta && parsed && parsed.content) {
+                        cb.onDelta(parsed.content);
+                    }
+                } else if (eventName === 'done') {
+                    if (cb.onDone) {
+                        cb.onDone(parsed || {});
+                    }
+                } else if (eventName === 'error') {
+                    const msg = (parsed && parsed.message) || 'AI 生成失败，请稍后重试';
+                    throw new Error(msg);
+                }
+            }
+
+            while (true) {
+                const chunk = await reader.read();
+                if (chunk.done) {
+                    break;
+                }
+                buffer += decoder.decode(chunk.value, { stream: true });
+                const frames = buffer.split(/\r?\n\r?\n/);
+                buffer = frames.pop() || '';
+                for (let i = 0; i < frames.length; i++) {
+                    processFrame(frames[i]);
+                }
+            }
+            buffer += decoder.decode();
+            if (buffer.trim()) {
+                processFrame(buffer);
+            }
         }
     };
 
@@ -240,6 +504,32 @@
             return datePart + ' ' + match[4] + ':' + match[5];
         }
         return datePart;
+    }
+
+    function formatCount(value) {
+        const num = Number(value || 0);
+        if (!Number.isFinite(num) || num <= 0) {
+            return '0';
+        }
+        if (num >= 10000) {
+            return (num / 10000).toFixed(1).replace(/\.0$/, '') + 'w';
+        }
+        if (num >= 1000) {
+            return num.toLocaleString('zh-CN');
+        }
+        return String(num);
+    }
+
+    function estimateMinutes(wordCount) {
+        const chars = Number(wordCount || 0);
+        return Math.max(1, Math.ceil(chars / 320));
+    }
+
+    function authorPageUrl(userId) {
+        if (userId == null || userId === '') {
+            return LIST_PAGE;
+        }
+        return AUTHOR_PAGE + '?userId=' + encodeURIComponent(userId);
     }
 
     function bindHeaderScroll(headerEl) {
@@ -499,6 +789,9 @@
         LIST_PAGE: LIST_PAGE,
         DETAIL_PAGE: DETAIL_PAGE,
         EDIT_PAGE: EDIT_PAGE,
+        PROFILE_PAGE: PROFILE_PAGE,
+        AUTHOR_PAGE: AUTHOR_PAGE,
+        ARCHIVE_PAGE: ARCHIVE_PAGE,
         getToken: getToken,
         getUserId: getUserId,
         saveLogin: saveLogin,
@@ -509,17 +802,33 @@
         clearEditDraft: clearEditDraft,
         requireLogin: requireLogin,
         logout: logout,
+        getCaptcha: api.getCaptcha,
         login: api.login,
+        register: api.register,
         getBlogList: api.getBlogList,
+        getBlogPage: api.getBlogPage,
         getBlogDetail: api.getBlogDetail,
+        getBlogArchive: api.getBlogArchive,
+        getCategories: api.getCategories,
+        createCategory: api.createCategory,
+        getTags: api.getTags,
         addBlog: api.addBlog,
         updateBlog: api.updateBlog,
         deleteBlog: api.deleteBlog,
         getUserInfo: api.getUserInfo,
         getAuthorInfo: api.getAuthorInfo,
+        getCurrentUser: api.getCurrentUser,
+        updateProfile: api.updateProfile,
+        changePassword: api.changePassword,
+        getAiStatus: api.getAiStatus,
+        suggestBlogMeta: api.suggestBlogMeta,
+        streamAiWrite: api.streamAiWrite,
         escapeHtml: escapeHtml,
         safeExternalUrl: safeExternalUrl,
         formatDate: formatDate,
+        formatCount: formatCount,
+        estimateMinutes: estimateMinutes,
+        authorPageUrl: authorPageUrl,
         bindHeaderScroll: bindHeaderScroll,
         initSpotlight: initSpotlight,
         bindDialogLightDismiss: bindDialogLightDismiss,

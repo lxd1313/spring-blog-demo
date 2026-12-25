@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间归档 · 墨迹</title>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css?v=20261217">
+    <link rel="stylesheet" href="css/ink-motion.css?v=20261217">
+    <style>
+        .archive-main {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 38px 28px 84px;
+        }
+
+        .archive-head {
+            padding-bottom: 22px;
+            border-bottom: 1.5px solid var(--border-ink);
+        }
+
+        .archive-head-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .archive-head h1 {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 3.6vw, 2.6rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--ink-strong);
+        }
+
+        .archive-summary {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            font-size: var(--text-sm);
+            color: var(--ink-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .archive-summary strong {
+            color: var(--ink-strong);
+            font-family: var(--font-serif);
+            font-size: 1.08rem;
+            margin-right: 3px;
+        }
+
+        .archive-years {
+            margin-top: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .year-panel {
+            background-color: var(--ink-card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ink-card-border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--ink-card-shadow);
+            padding: 26px 30px;
+        }
+
+        .year-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-strong);
+            margin-bottom: 14px;
+        }
+
+        .year-title {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--ink-strong);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .year-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .month-row {
+            display: grid;
+            grid-template-columns: 92px minmax(0, 1fr);
+            gap: 20px;
+            padding: 14px 0;
+        }
+
+        .month-row + .month-row {
+            border-top: 1px dashed var(--border);
+        }
+
+        .month-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-top: 4px;
+        }
+
+        .month-name {
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .month-name:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .month-count {
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .archive-items {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .archive-item {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px 18px;
+            flex-wrap: wrap;
+            padding: 6px 10px;
+            margin: 0 -10px;
+            border-radius: var(--radius-sm);
+            transition: background-color var(--dur-fast) var(--ease-out);
+        }
+
+        .archive-item:hover {
+            background-color: var(--surface-hover);
+        }
+
+        .archive-item-left {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px 10px;
+            min-width: 0;
+            flex: 1 1 320px;
+        }
+
+        .archive-item-day {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            flex-shrink: 0;
+        }
+
+        .archive-item-title {
+            font-family: var(--font-serif);
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--ink-strong);
+            text-decoration: none;
+        }
+
+        .archive-item-title:hover {
+            color: var(--accent);
+        }
+
+        .archive-item-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 760px) {
+            .archive-main { padding: 26px 16px 64px; }
+            .year-panel { padding: 20px 18px; }
+            .month-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            .month-col { flex-direction: row; align-items: baseline; gap: 10px; }
+        }
+    </style>
+</head>
+<body class="has-ink-motion" data-motion-mode="subtle">
+
+<div class="ink-backdrop" aria-hidden="true"><canvas id="inkField"></canvas></div>
+<button class="ink-toggle" id="motionToggle" type="button" hidden>暂停动效</button>
+
+<header id="siteHeader" class="site-header">
+    <div class="header-inner">
+        <div class="header-left">
+            <a href="blog_list.html" class="brand" aria-label="墨迹首页">
+                <span class="brand-mark" aria-hidden="true">墨</span>
+                <span class="brand-name">墨迹</span>
+            </a>
+            <span class="header-divider" aria-hidden="true"></span>
+            <a href="blog_list.html" class="nav-link">文章档案</a>
+            <a href="archive.html" class="nav-link is-active">时间归档</a>
+        </div>
+        <nav class="header-right" aria-label="主导航">
+            <a id="profileNavBtn" href="profile.html" class="nav-link" hidden>个人中心</a>
+            <a id="writeNavBtn" href="blog_edit.html" class="btn btn-primary" hidden>写文章</a>
+            <a id="loginNavBtn" href="login.html" class="btn btn-outline">登录</a>
+        </nav>
+    </div>
+</header>
+
+<main id="mainContent" class="archive-main">
+    <section class="archive-head masthead-ink-line">
+        <div class="archive-head-top">
+            <h1>时间归档</h1>
+            <div class="archive-summary">
+                <span><strong id="sumBlogs">0</strong>篇文章</span>
+                <span><strong id="sumViews">0</strong>总阅读</span>
+                <span><strong id="sumCats">0</strong>个分类</span>
+                <span><strong id="sumTags">0</strong>个标签</span>
+            </div>
+        </div>
+
+        <div id="taxonomyStrip" class="taxonomy-strip" hidden>
+            <div id="categoryPills" class="cat-pills" role="group" aria-label="按分类过滤归档"></div>
+            <div id="tagBar" class="tag-bar" hidden aria-label="按标签过滤归档"></div>
+        </div>
+
+        <div id="activeFilterBar" class="active-filter-bar" hidden>
+            <div id="activeFilterTags" class="active-filter-tags"></div>
+            <button id="resetArchiveBtn" type="button" class="entry-op-btn">显示全部归档</button>
+        </div>
+    </section>
+
+    <div id="archiveRoot" aria-live="polite">
+        <div class="state-panel" style="margin-top: 26px;">
+            <p class="state-desc" style="margin: 0;">正在整理全站文章年鉴...</p>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <span>墨迹 · 全站文章年鉴与标签索引</span>
+    <a href="blog_list.html" class="nav-link">← 返回文章档案</a>
+</footer>
+
+<script src="js/api.js?v=20261217"></script>
+<script src="js/ink-motion.js?v=20261217"></script>
+<script>
+    (function () {
+        'use strict';
+
+        const headerEl = document.getElementById('siteHeader');
+        const profileNavBtn = document.getElementById('profileNavBtn');
+        const writeNavBtn = document.getElementById('writeNavBtn');
+        const loginNavBtn = document.getElementById('loginNavBtn');
+
+        const sumBlogsEl = document.getElementById('sumBlogs');
+        const sumViewsEl = document.getElementById('sumViews');
+        const sumCatsEl = document.getElementById('sumCats');
+        const sumTagsEl = document.getElementById('sumTags');
+        const taxonomyStrip = document.getElementById('taxonomyStrip');
+        const categoryPills = document.getElementById('categoryPills');
+        const tagBar = document.getElementById('tagBar');
+        const activeFilterBar = document.getElementById('activeFilterBar');
+        const activeFilterTags = document.getElementById('activeFilterTags');
+        const resetArchiveBtn = document.getElementById('resetArchiveBtn');
+        const archiveRoot = document.getElementById('archiveRoot');
+
+        const eyeIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+        let categoriesCache = [];
+        let tagsCache = [];
+        let currentCategoryId = null;
+        let currentTagId = null;
+
+        Api.bindHeaderScroll(headerEl);
+        if (Api.isLogin()) {
+            profileNavBtn.hidden = false;
+            writeNavBtn.hidden = false;
+            loginNavBtn.hidden = true;
+        }
+
+        function syncUrl() {
+            const params = new URLSearchParams();
+            if (currentCategoryId != null) {
+                params.set('categoryId', String(currentCategoryId));
+            }
+            if (currentTagId != null) {
+                params.set('tagId', String(currentTagId));
+            }
+            const qs = params.toString();
+            if (history.replaceState) {
+                history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+            }
+        }
+
+        function renderTaxonomy() {
+            const usedTags = tagsCache.filter(function (t) {
+                return Number(t.blogCount || 0) > 0 || (currentTagId != null && Number(t.id) === Number(currentTagId));
+            });
+            taxonomyStrip.hidden = categoriesCache.length === 0 && usedTags.length === 0;
+
+            if (categoriesCache.length > 0) {
+                let html = '<button type="button" class="cat-pill' + (currentCategoryId == null ? ' is-active' : '') + '" data-cat-id="">全部分类</button>';
+                categoriesCache.forEach(function (c) {
+                    const active = currentCategoryId != null && Number(c.id) === Number(currentCategoryId) ? ' is-active' : '';
+                    html += '<button type="button" class="cat-pill' + active + '" data-cat-id="' + Api.escapeHtml(c.id) + '">' +
+                        '<span>' + Api.escapeHtml(c.name) + '</span>' +
+                        '<span class="cat-pill-num">' + Number(c.blogCount || 0) + '</span>' +
+                        '</button>';
+                });
+                categoryPills.innerHTML = html;
+            }
+
+            if (usedTags.length > 0) {
+                tagBar.hidden = false;
+                tagBar.innerHTML = '<span class="tag-bar-label">标签云</span>' + usedTags.map(function (t) {
+                    const active = currentTagId != null && Number(t.id) === Number(currentTagId) ? ' is-active' : '';
+                    return '<button type="button" class="tag-chip' + active + '" data-tag-id="' + Api.escapeHtml(t.id) + '">' +
+                        '<span>#' + Api.escapeHtml(t.name) + '</span>' +
+                        '<span class="tag-chip-count">' + Number(t.blogCount || 0) + '</span>' +
+                        '</button>';
+                }).join('');
+            } else {
+                tagBar.hidden = true;
+            }
+
+            const pills = [];
+            if (currentCategoryId != null) {
+                const c = categoriesCache.find(function (x) { return Number(x.id) === Number(currentCategoryId); });
+                pills.push({ type: 'category', label: '分类：' + (c ? c.name : ('#' + currentCategoryId)) });
+            }
+            if (currentTagId != null) {
+                const t = tagsCache.find(function (x) { return Number(x.id) === Number(currentTagId); });
+                pills.push({ type: 'tag', label: '标签：#' + (t ? t.name : currentTagId) });
+            }
+            if (pills.length === 0) {
+                activeFilterBar.hidden = true;
+            } else {
+                activeFilterBar.hidden = false;
+                activeFilterTags.innerHTML = '<span>当前过滤：</span>' + pills.map(function (p) {
+                    return '<span class="filter-pill-active"><span>' + Api.escapeHtml(p.label) + '</span>' +
+                        '<button type="button" class="filter-pill-clear" data-clear-type="' + p.type + '" aria-label="清除">×</button></span>';
+                }).join('');
+            }
+        }
+
+        async function loadArchive() {
+            try {
+                const data = await Api.getBlogArchive({
+                    categoryId: currentCategoryId,
+                    tagId: currentTagId
+                });
+                sumBlogsEl.textContent = String(data.totalBlogs || 0);
+                sumViewsEl.textContent = Api.formatCount(data.totalViews || 0);
+                sumCatsEl.textContent = String(data.totalCategories || 0);
+                sumTagsEl.textContent = String(data.totalTags || 0);
+
+                const years = (data && data.years) || [];
+                if (years.length === 0) {
+                    archiveRoot.innerHTML = '' +
+                        '<div class="state-panel" style="margin-top: 26px;">' +
+                        '  <h2 class="state-title">暂无归档文章</h2>' +
+                        '  <p class="state-desc">当前筛选条件下没有文章，可切换分类或标签继续查看。</p>' +
+                        '  <button type="button" id="emptyResetBtn" class="btn btn-outline">查看全站归档</button>' +
+                        '</div>';
+                    const btn = document.getElementById('emptyResetBtn');
+                    if (btn) {
+                        btn.addEventListener('click', resetFilters);
+                    }
+                    return;
+                }
+
+                archiveRoot.innerHTML = '<div class="archive-years">' + years.map(function (yg) {
+                    const monthsHtml = (yg.months || []).map(function (mg) {
+                        const monthListUrl = 'blog_list.html?year=' + yg.year + '&month=' + mg.month;
+                        const itemsHtml = (mg.items || []).map(function (item) {
+                            const dayMatch = String(item.createTime || '').match(/^\d{4}-(\d{2}-\d{2})/);
+                            const dayStr = dayMatch ? dayMatch[1] : '--';
+                            const catHtml = item.categoryId && item.categoryName
+                                ? '<button type="button" class="cat-badge" data-pick-cat="' + Api.escapeHtml(item.categoryId) + '">' + Api.escapeHtml(item.categoryName) + '</button>'
+                                : '';
+                            const authorHtml = item.userId != null
+                                ? '<a class="author-link" href="' + Api.authorPageUrl(item.userId) + '">' + Api.escapeHtml(item.authorName || '匿名作者') + '</a>'
+                                : '<span>' + Api.escapeHtml(item.authorName || '匿名作者') + '</span>';
+
+                            return '<li class="archive-item">' +
+                                '<div class="archive-item-left">' +
+                                '  <span class="archive-item-day">' + Api.escapeHtml(dayStr) + '</span>' +
+                                '  <a class="archive-item-title ink-underline-link" href="' + Api.DETAIL_PAGE + '?blogId=' + encodeURIComponent(item.id) + '">' + Api.escapeHtml(item.title) + '</a>' +
+                                catHtml +
+                                '</div>' +
+                                '<div class="archive-item-right">' +
+                                authorHtml +
+                                '  <span class="metric-inline">' + eyeIcon + '<span>' + Api.formatCount(item.viewCount || 0) + '</span></span>' +
+                                '</div>' +
+                                '</li>';
+                        }).join('');
+
+                        return '<div class="month-row">' +
+                            '<div class="month-col">' +
+                            '  <a class="month-name" href="' + monthListUrl + '" title="在文章档案中查看该月文章">' + mg.month + ' 月</a>' +
+                            '  <span class="month-count">' + mg.count + ' 篇</span>' +
+                            '</div>' +
+                            '<ul class="archive-items">' + itemsHtml + '</ul>' +
+                            '</div>';
+                    }).join('');
+
+                    return '<section class="year-panel spotlight-card">' +
+                        '<div class="year-header">' +
+                        '  <h2 class="year-title">' + yg.year + ' 年</h2>' +
+                        '  <div class="year-meta">' +
+                        '    <span>共 ' + yg.count + ' 篇</span>' +
+                        '    <a class="nav-link" style="padding: 2px 8px;" href="blog_list.html?year=' + yg.year + '">在列表查看 →</a>' +
+                        '  </div>' +
+                        '</div>' +
+                        monthsHtml +
+                        '</section>';
+                }).join('') + '</div>';
+
+                if (window.InkMotion) {
+                    InkMotion.revealStagger(archiveRoot, '.year-panel', { step: 55, maxDelay: 220 });
+                }
+            } catch (e) {
+                archiveRoot.innerHTML = '<div class="state-panel is-error" style="margin-top: 26px;"><h2 class="state-title">加载时间归档失败</h2><p class="state-desc">' + Api.escapeHtml(e.message || '请确认后端服务已启动。') + '</p></div>';
+            }
+        }
+
+        function resetFilters() {
+            currentCategoryId = null;
+            currentTagId = null;
+            renderTaxonomy();
+            syncUrl();
+            loadArchive();
+        }
+
+        categoryPills.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-cat-id]');
+            if (!btn) return;
+            const val = btn.dataset.catId ? Number(btn.dataset.catId) : null;
+            currentCategoryId = (currentCategoryId != null && val === currentCategoryId) ? null : val;
+            renderTaxonomy();
+            syncUrl();
+            loadArchive();
+        });
+
+        tagBar.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-tag-id]');
+            if (!btn) return;
+            const id = Number(btn.dataset.tagId);
+            currentTagId = (currentTagId != null && id === currentTagId) ? null : id;
+            renderTaxonomy();
+            syncUrl();
+            loadArchive();
+        });
+
+        activeFilterTags.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-clear-type]');
+            if (!btn) return;
+            if (btn.dataset.clearType === 'category') currentCategoryId = null;
+            if (btn.dataset.clearType === 'tag') currentTagId = null;
+            renderTaxonomy();
+            syncUrl();
+            loadArchive();
+        });
+
+        archiveRoot.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-pick-cat]');
+            if (!btn) return;
+            currentCategoryId = Number(btn.dataset.pickCat);
+            renderTaxonomy();
+            syncUrl();
+            loadArchive();
+        });
+
+        resetArchiveBtn.addEventListener('click', resetFilters);
+
+        (async function init() {
+            const qs = new URLSearchParams(location.search);
+            if (qs.get('categoryId') && /^\d+$/.test(qs.get('categoryId'))) {
+                currentCategoryId = Number(qs.get('categoryId'));
+            }
+            if (qs.get('tagId') && /^\d+$/.test(qs.get('tagId'))) {
+                currentTagId = Number(qs.get('tagId'));
+            }
+            try {
+                const results = await Promise.all([
+                    Api.getCategories().catch(function () { return []; }),
+                    Api.getTags(false).catch(function () { return []; })
+                ]);
+                categoriesCache = Array.isArray(results[0]) ? results[0] : [];
+                tagsCache = Array.isArray(results[1]) ? results[1] : [];
+                renderTaxonomy();
+            } catch (e) {
+                // 静默忽略
+            }
+            await loadArchive();
+        })();
+    })();
+</script>
+</body>
+</html>

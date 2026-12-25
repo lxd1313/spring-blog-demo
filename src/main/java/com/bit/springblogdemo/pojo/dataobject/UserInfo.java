@@ -32,9 +32,19 @@ public class UserInfo {
     private String password;
 
     /**
+     * 展示昵称
+     */
+    private String nickname;
+
+    /**
      * github 地址
      */
     private String githubUrl;
+
+    /**
+     * 个人简介
+     */
+    private String bio;
 
     /**
      * 逻辑删除标记：0 未删除，1 已删除

@@ -4,6 +4,7 @@ import com.bit.springblogdemo.common.constant.Constant;
 import com.bit.springblogdemo.common.context.UserContext;
 import com.bit.springblogdemo.common.utils.JwtUtil;
 import com.bit.springblogdemo.pojo.response.Result;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -17,13 +18,16 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 
 /**
- * 强制登录拦截器
+ * 强制登录与可选认证拦截器
  *
  * <p>校验请求头 {@code Authorization: Bearer <token>}：</p>
  * <ul>
- *     <li>没有 token、token 被篡改或已过期 → 直接返回 HTTP 401，不再进入 Controller</li>
+ *     <li>对只读公开接口（{@link #OPTIONAL_AUTH_GET_PATHS}）：若带合法 token 则注入 {@link UserContext}，
+ *     无 token 或 token 失效则按游客放行</li>
+ *     <li>对受保护接口：没有 token、token 被篡改或已过期 → 直接返回 HTTP 401，不再进入 Controller</li>
  *     <li>校验通过 → 把 userId 写入 {@link UserContext}，业务层直接取用</li>
  * </ul>
  *
@@ -33,32 +37,65 @@ import java.nio.charset.StandardCharsets;
 @Component
 public class LoginInterceptor implements HandlerInterceptor {
 
+    /**
+     * 游客可只读访问的 GET 接口路径（若携带合法 token 仍会解析注入 UserContext）
+     */
+    private static final Set<String> OPTIONAL_AUTH_GET_PATHS = Set.of(
+            "/blog/getList",
+            "/blog/getPage",
+            "/blog/getBlogDetail",
+            "/blog/archive",
+            "/category/list",
+            "/tag/list",
+            "/user/getAuthorInfo",
+            "/user/getUserInfo"
+    );
+
     @Autowired
     private ObjectMapper objectMapper;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
-        // 跨域预检请求不带 token，直接放行
-        if (HttpMethod.OPTIONS.matches(request.getMethod())) {
+        // 跨域预检请求及 SSE 异步派发直接放行（异步初始请求已在 REQUEST 阶段完成鉴权）
+        if (HttpMethod.OPTIONS.matches(request.getMethod())
+                || request.getDispatcherType() == DispatcherType.ASYNC) {
             return true;
         }
 
         String token = resolveToken(request.getHeader(Constant.TOKEN_HEADER));
+        boolean optionalAuth = isOptionalAuthGetRequest(request);
+
+        if (token != null && JwtUtil.verify(token)) {
+            UserContext.set(JwtUtil.getUserId(token));
+            return true;
+        }
+
+        if (optionalAuth) {
+            return true;
+        }
+
         if (token == null) {
             log.warn("拦截未登录请求: {} {}", request.getMethod(), request.getRequestURI());
             writeUnauthorized(response, "用户未登录");
             return false;
         }
 
-        if (!JwtUtil.verify(token)) {
-            log.warn("拦截 token 非法请求: {} {}", request.getMethod(), request.getRequestURI());
-            writeUnauthorized(response, "登录已过期或 token 非法，请重新登录");
+        log.warn("拦截 token 非法请求: {} {}", request.getMethod(), request.getRequestURI());
+        writeUnauthorized(response, "登录已过期或 token 非法，请重新登录");
+        return false;
+    }
+
+    private boolean isOptionalAuthGetRequest(HttpServletRequest request) {
+        if (!HttpMethod.GET.matches(request.getMethod())) {
             return false;
         }
-
-        UserContext.set(JwtUtil.getUserId(token));
-        return true;
+        String uri = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        if (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath)) {
+            uri = uri.substring(contextPath.length());
+        }
+        return OPTIONAL_AUTH_GET_PATHS.contains(uri);
     }
 
     @Override

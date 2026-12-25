@@ -51,4 +51,13 @@ class MD5UtilsTest {
         assertFalse(MD5Utils.verify("123456", null));
         assertFalse(MD5Utils.verify("123456", "123456"));
     }
+
+    @Test
+    void encryptAndVerifyWithSalt() {
+     String raw = "123456";
+     String sqlPassword = MD5Utils.encrypt(raw);
+     Boolean result = MD5Utils.verify("123456", sqlPassword);
+     assertTrue(result);
+
+    }
 }

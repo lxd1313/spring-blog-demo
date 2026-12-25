@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 · 墨迹</title>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css?v=20261217">
+    <link rel="stylesheet" href="css/ink-motion.css?v=20261217">
+    <style>
+        .profile-main {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 36px 28px 80px;
+        }
+
+        /* 顶部资料概览卡（磨砂纸面 + Spotlight 柔和光感） */
+        .profile-hero {
+            background-color: var(--ink-card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ink-card-border);
+            border-radius: 14px;
+            box-shadow: var(--ink-card-shadow);
+            padding: 30px 32px;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+            transition: border-color 220ms var(--ease-smooth),
+                        box-shadow 260ms var(--ease-expo);
+        }
+
+        .profile-hero:hover {
+            border-color: var(--border-strong);
+        }
+
+        .profile-seal {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #c44e36 0%, var(--accent) 100%);
+            color: var(--ink-inverse);
+            font-family: var(--font-serif);
+            font-size: 1.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 10px 22px -10px rgba(180, 67, 44, 0.52);
+            transition: transform 280ms var(--ease-expo),
+                        box-shadow 280ms var(--ease-expo);
+        }
+
+        .profile-hero:hover .profile-seal {
+            transform: translateY(-2px) rotate(-3deg);
+            box-shadow: 0 14px 26px -10px rgba(180, 67, 44, 0.58);
+        }
+
+        .profile-summary {
+            min-width: 0;
+        }
+
+        .profile-title-row {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+        }
+
+        .profile-name {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--ink-strong);
+        }
+
+        .profile-handle {
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            color: var(--ink-subtle);
+        }
+
+        .profile-bio {
+            margin: 10px 0 0;
+            font-size: var(--text-body);
+            line-height: 1.72;
+            color: var(--ink-muted);
+            max-width: 60ch;
+        }
+
+        .profile-meta-bar {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            font-size: var(--text-sm);
+            color: var(--ink-muted);
+        }
+
+        .profile-stat-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            padding: 3px 9px;
+            border-radius: var(--radius-xs);
+            background-color: var(--accent-soft);
+            transition: background-color var(--dur-fast) var(--ease-out);
+        }
+
+        .profile-stat-link:hover {
+            background-color: rgba(180, 67, 44, 0.14);
+        }
+
+        .profile-repo-link {
+            color: var(--link);
+            text-decoration: underline;
+            text-decoration-color: var(--link-underline);
+            text-underline-offset: 3px;
+            word-break: break-all;
+        }
+
+        .profile-repo-link:hover {
+            color: var(--link-hover);
+        }
+
+        /* 表单双栏区 */
+        .profile-grid {
+            margin-top: 26px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel-card {
+            background-color: var(--ink-card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ink-card-border);
+            border-radius: 14px;
+            box-shadow: var(--ink-card-shadow);
+            padding: 28px 26px 24px;
+            transition: border-color 220ms var(--ease-smooth),
+                        box-shadow 260ms var(--ease-expo);
+        }
+
+        .panel-card:hover {
+            border-color: var(--border-strong);
+        }
+
+        .panel-heading {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--ink-strong);
+        }
+
+        .panel-lead {
+            margin: 6px 0 22px;
+            font-size: var(--text-sm);
+            color: var(--ink-muted);
+        }
+
+        .field input[type="url"],
+        .field input[readonly] {
+            width: 100%;
+            height: 42px;
+            padding: 0 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background-color: var(--surface-card);
+            color: var(--ink-strong);
+            font-size: var(--text-body);
+            transition: border-color var(--dur-fast) var(--ease-out),
+                        box-shadow var(--dur-fast) var(--ease-out);
+        }
+
+        .field input[readonly] {
+            background-color: var(--bg-paper);
+            color: var(--ink-muted);
+            cursor: default;
+        }
+
+        .field textarea {
+            width: 100%;
+            min-height: 98px;
+            padding: 10px 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background-color: var(--surface-card);
+            color: var(--ink-strong);
+            font-size: var(--text-body);
+            line-height: 1.65;
+            resize: vertical;
+            transition: border-color var(--dur-fast) var(--ease-out),
+                        box-shadow var(--dur-fast) var(--ease-out);
+        }
+
+        .field textarea:focus,
+        .field input[type="url"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
+        .field-head-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .field-head-row label {
+            margin-bottom: 0;
+        }
+
+        .char-count {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .toggle-pwd {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border: none;
+            border-radius: var(--radius-xs);
+            background: transparent;
+            color: var(--ink-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: color var(--dur-fast) var(--ease-out),
+                        background-color var(--dur-fast) var(--ease-out);
+        }
+
+        .toggle-pwd:hover {
+            color: var(--ink-strong);
+            background-color: var(--surface-subtle);
+        }
+
+        .form-feedback {
+            min-height: 22px;
+            margin-top: 12px;
+            font-size: var(--text-sm);
+            line-height: 1.5;
+            color: var(--danger);
+        }
+
+        .form-feedback.is-success {
+            color: var(--success);
+        }
+
+        @media (max-width: 820px) {
+            .profile-main {
+                padding: 24px 16px 64px;
+            }
+
+            .profile-hero {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 16px;
+                padding: 24px 20px;
+            }
+
+            .profile-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body class="has-ink-motion" data-motion-mode="subtle">
+
+<div class="ink-backdrop" aria-hidden="true">
+    <canvas id="inkField"></canvas>
+</div>
+<button class="ink-toggle" id="motionToggle" type="button" hidden>暂停动效</button>
+
+<a href="#mainContent" class="skip-link">跳至个人资料</a>
+
+<header id="siteHeader" class="site-header">
+    <div class="header-inner">
+        <div class="header-left">
+            <a href="blog_list.html" class="brand" aria-label="返回文章档案">
+                <span class="brand-mark" aria-hidden="true">墨</span>
+                <span class="brand-name">墨迹</span>
+            </a>
+            <span class="header-divider" aria-hidden="true"></span>
+            <a href="blog_list.html" class="nav-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span>文章档案</span>
+            </a>
+            <a href="archive.html" class="nav-link">时间归档</a>
+        </div>
+
+        <nav class="header-right" aria-label="主导航">
+            <a href="blog_edit.html" class="btn btn-primary">写文章</a>
+            <button id="logoutBtn" class="btn btn-ghost" type="button">退出</button>
+        </nav>
+    </div>
+</header>
+
+<main id="mainContent" class="profile-main">
+    <section class="profile-hero spotlight-card ink-reveal" style="--ink-delay: 0ms;" aria-label="个人资料概览">
+        <div id="profileSeal" class="profile-seal" aria-hidden="true">墨</div>
+        <div class="profile-summary">
+            <div class="profile-title-row">
+                <h1 id="heroDisplayName" class="profile-name">正在读取...</h1>
+                <span id="heroUserName" class="profile-handle"></span>
+            </div>
+            <p id="heroBio" class="profile-bio">正在同步账号信息...</p>
+            <div class="profile-meta-bar tabular">
+                <a id="heroBlogCountLink" href="blog_list.html?scope=mine" class="profile-stat-link">
+                    <span id="heroBlogCount">0</span> 篇文章
+                </a>
+                <span id="heroTotalViews">0 次阅读</span>
+                <span id="heroTotalWords">累计 0 字</span>
+                <span id="heroJoinDate">加入时间：--</span>
+                <a id="heroPublicPageLink" href="author.html" class="profile-repo-link" hidden>查看我的公开主页 →</a>
+                <span id="heroGithubWrap"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-grid" aria-label="账号设置">
+        <!-- 编辑个人资料 -->
+        <div id="profilePanelCard" class="panel-card spotlight-card ink-reveal" style="--ink-delay: 70ms;">
+            <h2 class="panel-heading">编辑个人资料</h2>
+            <p class="panel-lead">更新对外展示的昵称、代码仓库与个人简介；留空并保存可清除对应项。</p>
+
+            <form id="profileForm">
+                <div class="field">
+                    <label for="profileUserName">登录用户名</label>
+                    <input id="profileUserName" type="text" readonly>
+                </div>
+
+                <div class="field">
+                    <label for="profileNickname">展示昵称</label>
+                    <input
+                        id="profileNickname"
+                        name="nickname"
+                        type="text"
+                        maxlength="32"
+                        placeholder="留空则默认展示用户名"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="profileGithubUrl">GitHub / 代码仓库地址</label>
+                    <input
+                        id="profileGithubUrl"
+                        name="githubUrl"
+                        type="url"
+                        maxlength="128"
+                        placeholder="https://github.com/your-name"
+                        data-error="profileGithubError"
+                    >
+                    <div id="profileGithubError" class="field-error">请输入合法的 http:// 或 https:// 地址。</div>
+                </div>
+
+                <div class="field">
+                    <div class="field-head-row">
+                        <label for="profileBio">个人简介</label>
+                        <span id="bioCounter" class="char-count">0 / 200</span>
+                    </div>
+                    <textarea
+                        id="profileBio"
+                        name="bio"
+                        maxlength="200"
+                        placeholder="写一段简短的自我介绍..."
+                    ></textarea>
+                </div>
+
+                <button id="saveProfileBtn" type="submit" class="btn btn-primary">保存资料</button>
+                <div id="profileMsg" class="form-feedback" role="status" aria-live="polite"></div>
+            </form>
+        </div>
+
+        <!-- 修改密码 -->
+        <div id="passwordPanelCard" class="panel-card spotlight-card ink-reveal" style="--ink-delay: 130ms;">
+            <h2 class="panel-heading">修改登录密码</h2>
+            <p class="panel-lead">密码使用加盐 MD5 摘要加密保存，修改成功后将跳转登录页重新验证。</p>
+
+            <form id="passwordForm">
+                <div class="field">
+                    <label for="oldPassword">原密码</label>
+                    <div class="input-wrap">
+                        <input
+                            id="oldPassword"
+                            name="oldPassword"
+                            class="has-trailing"
+                            type="password"
+                            autocomplete="current-password"
+                            placeholder="请输入当前密码"
+                            required
+                            data-error="oldPasswordError"
+                        >
+                        <button type="button" class="toggle-pwd" data-toggle-target="oldPassword" aria-label="显示密码" aria-pressed="false">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="oldPasswordError" class="field-error">请输入原密码。</div>
+                </div>
+
+                <div class="field">
+                    <label for="newPassword">新密码</label>
+                    <div class="input-wrap">
+                        <input
+                            id="newPassword"
+                            name="newPassword"
+                            class="has-trailing"
+                            type="password"
+                            autocomplete="new-password"
+                            minlength="6"
+                            maxlength="32"
+                            placeholder="6 到 32 位字符"
+                            required
+                            data-error="newPasswordError"
+                        >
+                        <button type="button" class="toggle-pwd" data-toggle-target="newPassword" aria-label="显示密码" aria-pressed="false">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="newPasswordError" class="field-error">新密码长度需在 6 到 32 个字符之间。</div>
+                </div>
+
+                <div class="field">
+                    <label for="confirmNewPassword">确认新密码</label>
+                    <div class="input-wrap">
+                        <input
+                            id="confirmNewPassword"
+                            name="confirmPassword"
+                            class="has-trailing"
+                            type="password"
+                            autocomplete="new-password"
+                            minlength="6"
+                            maxlength="32"
+                            placeholder="再次输入新密码"
+                            required
+                            data-error="confirmNewPasswordError"
+                        >
+                        <button type="button" class="toggle-pwd" data-toggle-target="confirmNewPassword" aria-label="显示密码" aria-pressed="false">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="confirmNewPasswordError" class="field-error">请再次输入新密码。</div>
+                </div>
+
+                <button id="changePwdBtn" type="submit" class="btn btn-ink">更新密码</button>
+                <div id="passwordMsg" class="form-feedback" role="status" aria-live="polite"></div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<script src="js/api.js?v=20261217"></script>
+<script src="js/ink-motion.js?v=20261217"></script>
+<script>
+    (function () {
+        'use strict';
+
+        if (!Api.requireLogin()) {
+            return;
+        }
+
+        const headerEl = document.getElementById('siteHeader');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        const profileSeal = document.getElementById('profileSeal');
+        const heroDisplayName = document.getElementById('heroDisplayName');
+        const heroUserName = document.getElementById('heroUserName');
+        const heroBio = document.getElementById('heroBio');
+        const heroBlogCount = document.getElementById('heroBlogCount');
+        const heroTotalViews = document.getElementById('heroTotalViews');
+        const heroTotalWords = document.getElementById('heroTotalWords');
+        const heroJoinDate = document.getElementById('heroJoinDate');
+        const heroPublicPageLink = document.getElementById('heroPublicPageLink');
+        const heroGithubWrap = document.getElementById('heroGithubWrap');
+
+        const profilePanelCard = document.getElementById('profilePanelCard');
+        const passwordPanelCard = document.getElementById('passwordPanelCard');
+        const profileForm = document.getElementById('profileForm');
+        const profileUserNameInput = document.getElementById('profileUserName');
+        const profileNicknameInput = document.getElementById('profileNickname');
+        const profileGithubInput = document.getElementById('profileGithubUrl');
+        const profileBioInput = document.getElementById('profileBio');
+        const bioCounter = document.getElementById('bioCounter');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const profileMsg = document.getElementById('profileMsg');
+
+        const passwordForm = document.getElementById('passwordForm');
+        const oldPasswordInput = document.getElementById('oldPassword');
+        const newPasswordInput = document.getElementById('newPassword');
+        const confirmNewPasswordInput = document.getElementById('confirmNewPassword');
+        const changePwdBtn = document.getElementById('changePwdBtn');
+        const passwordMsg = document.getElementById('passwordMsg');
+
+        const eyeShowSvg = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+        const eyeHideSvg = '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>';
+
+        Api.bindHeaderScroll(headerEl);
+        Api.bindFormValidationAria(profileForm);
+        Api.bindFormValidationAria(passwordForm);
+
+        function showMsg(el, text, isSuccess) {
+            el.textContent = text;
+            el.className = isSuccess ? 'form-feedback is-success' : 'form-feedback';
+        }
+
+        function updateBioCounter() {
+            bioCounter.textContent = profileBioInput.value.length + ' / 200';
+        }
+
+        let hasAnimatedCount = false;
+
+        function renderUser(user) {
+            const displayName = (user.nickname && user.nickname.trim()) || user.userName || '匿名用户';
+            profileSeal.textContent = displayName.charAt(0).toUpperCase();
+            heroDisplayName.textContent = displayName;
+            heroUserName.textContent = user.userName ? '@' + user.userName : '';
+            heroBio.textContent = (user.bio && user.bio.trim()) || '暂未填写个人简介';
+            const blogCountVal = user.blogCount != null ? user.blogCount : 0;
+            if (!hasAnimatedCount && window.InkMotion) {
+                hasAnimatedCount = true;
+                InkMotion.animateCount(heroBlogCount, blogCountVal, 420);
+            } else {
+                heroBlogCount.textContent = String(blogCountVal);
+            }
+            heroTotalViews.textContent = Api.formatCount(user.totalViews || 0) + ' 次阅读';
+            heroTotalWords.textContent = '累计 ' + Api.formatCount(user.totalWords || 0) + ' 字';
+            heroJoinDate.textContent = '加入于 ' + Api.formatDate(user.createTime, false);
+            if (user.id != null) {
+                heroPublicPageLink.href = Api.authorPageUrl(user.id);
+                heroPublicPageLink.hidden = false;
+            }
+
+            const safeUrl = Api.safeExternalUrl(user.githubUrl);
+            if (safeUrl) {
+                heroGithubWrap.innerHTML = '代码仓库：<a class="profile-repo-link" href="' + Api.escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + Api.escapeHtml(safeUrl) + '</a>';
+            } else {
+                heroGithubWrap.textContent = '未绑定代码仓库';
+            }
+
+            profileUserNameInput.value = user.userName || '';
+            profileNicknameInput.value = user.nickname || '';
+            profileGithubInput.value = user.githubUrl || '';
+            profileBioInput.value = user.bio || '';
+            updateBioCounter();
+        }
+
+        logoutBtn.addEventListener('click', async function () {
+            const ok = await Api.confirmDialog({
+                title: '退出当前账号',
+                message: '退出后将清除本机登录凭据，返回登录页。',
+                cancelText: '取消',
+                confirmText: '确认退出',
+                danger: true
+            });
+            if (ok) {
+                Api.logout();
+            }
+        });
+
+        profileBioInput.addEventListener('input', updateBioCounter);
+
+        document.querySelectorAll('.toggle-pwd[data-toggle-target]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const target = document.getElementById(btn.dataset.toggleTarget);
+                if (!target) {
+                    return;
+                }
+                const willShow = target.type === 'password';
+                target.type = willShow ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', String(willShow));
+                btn.setAttribute('aria-label', willShow ? '隐藏密码' : '显示密码');
+                const svg = btn.querySelector('svg');
+                if (svg) {
+                    svg.innerHTML = willShow ? eyeHideSvg : eyeShowSvg;
+                }
+                target.focus();
+            });
+        });
+
+        profileForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!profileForm.reportValidity()) {
+                if (window.InkMotion) InkMotion.shake(profilePanelCard);
+                return;
+            }
+
+            const githubUrl = profileGithubInput.value.trim();
+            if (githubUrl && !/^https?:\/\//i.test(githubUrl)) {
+                showMsg(profileMsg, '仓库地址需以 http:// 或 https:// 开头', false);
+                if (window.InkMotion) InkMotion.shake(profilePanelCard);
+                profileGithubInput.focus();
+                return;
+            }
+
+            saveProfileBtn.disabled = true;
+            saveProfileBtn.textContent = '保存中...';
+            showMsg(profileMsg, '', false);
+
+            try {
+                const updated = await Api.updateProfile({
+                    nickname: profileNicknameInput.value.trim(),
+                    githubUrl: githubUrl,
+                    bio: profileBioInput.value.trim()
+                });
+                renderUser(updated);
+                showMsg(profileMsg, '个人资料已更新', true);
+                Api.showToast('个人资料已更新', 'success');
+            } catch (e) {
+                showMsg(profileMsg, e.message || '保存失败，请稍后重试', false);
+                if (window.InkMotion) InkMotion.shake(profilePanelCard);
+            } finally {
+                saveProfileBtn.disabled = false;
+                saveProfileBtn.textContent = '保存资料';
+            }
+        });
+
+        passwordForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!passwordForm.reportValidity()) {
+                if (window.InkMotion) InkMotion.shake(passwordPanelCard);
+                return;
+            }
+
+            const oldPassword = oldPasswordInput.value;
+            const newPassword = newPasswordInput.value;
+            const confirmPassword = confirmNewPasswordInput.value;
+
+            if (newPassword !== confirmPassword) {
+                showMsg(passwordMsg, '两次输入的新密码不一致', false);
+                if (window.InkMotion) InkMotion.shake(passwordPanelCard);
+                confirmNewPasswordInput.focus();
+                return;
+            }
+
+            changePwdBtn.disabled = true;
+            changePwdBtn.textContent = '更新中...';
+            showMsg(passwordMsg, '', false);
+
+            try {
+                await Api.changePassword({
+                    oldPassword: oldPassword,
+                    newPassword: newPassword,
+                    confirmPassword: confirmPassword
+                });
+                passwordForm.reset();
+                showMsg(passwordMsg, '密码修改成功，请重新登录', true);
+                Api.showToast('密码已更新，请重新登录', 'success');
+                setTimeout(function () {
+                    Api.logout();
+                }, 900);
+            } catch (e) {
+                showMsg(passwordMsg, e.message || '密码修改失败', false);
+                if (window.InkMotion) InkMotion.shake(passwordPanelCard);
+                changePwdBtn.disabled = false;
+                changePwdBtn.textContent = '更新密码';
+            }
+        });
+
+        (async function init() {
+            try {
+                const user = await Api.getCurrentUser();
+                renderUser(user);
+            } catch (e) {
+                Api.showToast(e.message || '获取个人信息失败', 'error');
+            }
+        })();
+    })();
+</script>
+</body>
+</html>

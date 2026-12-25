@@ -1,0 +1,484 @@
+/* ==========================================================================
+   墨迹博客 · 全屏彩墨粒子画布与交互动效系统（参考 Spring Book 彩墨美学）
+   特性：
+   1. 三档场景模式：hero（登录页纯白清透）/ subtle（列表与个人中心）/ reading（详情页静谧留白）
+   2. 磨砂宣纸悬浮层、分段控件滑动胶囊、Spotlight 纸面微光、TOC 流体指示条、交错入场
+   3. 完整支持 prefers-reduced-motion 与暂停/播放持久化开关
+   ========================================================================== */
+
+:root {
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --ink-card-bg: rgba(255, 253, 249, 0.86);
+    --ink-card-bg-strong: rgba(255, 253, 249, 0.93);
+    --ink-card-border: rgba(214, 205, 191, 0.78);
+    --ink-card-shadow: 0 14px 38px -14px rgba(28, 25, 23, 0.08),
+                       0 2px 10px -2px rgba(28, 25, 23, 0.04);
+}
+
+/* ==========================================================================
+   全屏彩墨粒子画布与悬浮开关
+   ========================================================================== */
+body.has-ink-motion {
+    background-color: #fcfbf8;
+}
+
+body.has-ink-motion[data-motion-mode="hero"] {
+    background-color: #ffffff;
+}
+
+.ink-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background-color: #fcfbf8;
+    opacity: 0;
+    transition: opacity 720ms var(--ease-expo);
+}
+
+body[data-motion-mode="hero"] .ink-backdrop {
+    background-color: #ffffff;
+}
+
+.ink-backdrop.is-ready {
+    opacity: 1;
+}
+
+.ink-backdrop canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 让页面主体与页脚稳居粒子层之上 */
+body.has-ink-motion > main,
+body.has-ink-motion > footer,
+body.has-ink-motion > .studio {
+    position: relative;
+    z-index: 1;
+}
+
+/* 磨砂吸顶顶栏 */
+body.has-ink-motion .site-header {
+    z-index: 40;
+    background-color: rgba(252, 251, 248, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: rgba(227, 220, 208, 0.52);
+}
+
+body.has-ink-motion .site-header.is-scrolled,
+body.has-ink-motion .site-header.is-bordered {
+    background-color: rgba(255, 253, 249, 0.90);
+    border-bottom-color: var(--border);
+    box-shadow: 0 6px 24px -16px rgba(28, 25, 23, 0.14);
+}
+
+/* 右下角悬浮动效暂停/播放胶囊按钮 */
+.ink-toggle:not([hidden]) {
+    position: fixed;
+    right: 22px;
+    bottom: 20px;
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid rgba(207, 197, 180, 0.85);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 22px -10px rgba(28, 25, 23, 0.14);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: transform 220ms var(--ease-expo),
+                border-color 180ms var(--ease-smooth),
+                color 180ms var(--ease-smooth),
+                background-color 180ms var(--ease-smooth),
+                box-shadow 220ms var(--ease-expo);
+}
+
+.ink-toggle:hover {
+    color: var(--ink-strong);
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.97);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -10px rgba(28, 25, 23, 0.2);
+}
+
+.ink-toggle:active {
+    transform: translateY(0) scale(0.97);
+}
+
+.ink-toggle::before {
+    content: '';
+    width: 7px;
+    height: 9px;
+    border-inline: 2px solid currentColor;
+    box-sizing: border-box;
+    transition: transform 180ms var(--ease-expo);
+}
+
+.ink-toggle[data-paused]::before {
+    width: 0;
+    height: 0;
+    border: 5px solid transparent;
+    border-right: 0;
+    border-left: 7px solid currentColor;
+    transform: translateX(1px);
+}
+
+/* 彩墨三色书脊笔锋小徽标（登录页右侧及品牌呼应） */
+.ink-tri-mark {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    width: 24px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.ink-tri-mark i {
+    display: block;
+    width: 5px;
+    height: 18px;
+    border-radius: 1.5px;
+    background: var(--ink-strong);
+    transition: transform 260ms var(--ease-expo);
+}
+
+.ink-tri-mark i:nth-child(1) {
+    height: 17px;
+    background: #eba52c;
+}
+
+.ink-tri-mark i:nth-child(2) {
+    height: 22px;
+    background: #e95b49;
+}
+
+.ink-tri-mark i:nth-child(3) {
+    height: 16px;
+    margin-left: 1px;
+    background: #556de3;
+    transform: rotate(-13deg);
+    transform-origin: bottom;
+}
+
+.brand:hover .ink-tri-mark i:nth-child(1) {
+    transform: translateY(-2px);
+}
+
+.brand:hover .ink-tri-mark i:nth-child(2) {
+    transform: translateY(-3px);
+}
+
+.brand:hover .ink-tri-mark i:nth-child(3) {
+    transform: rotate(-19deg) translateY(-1px);
+}
+
+/* ==========================================================================
+   磨砂宣纸悬浮表面与 Spotlight 柔和光标微光
+   ========================================================================== */
+.ink-surface {
+    background-color: var(--ink-card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--ink-card-border);
+    box-shadow: var(--ink-card-shadow);
+}
+
+.ink-surface-strong {
+    background-color: var(--ink-card-bg-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--ink-card-border);
+    box-shadow: var(--ink-card-shadow);
+}
+
+.spotlight-card {
+    position: relative;
+    overflow: hidden;
+    --mx: 50%;
+    --my: 50%;
+}
+
+.spotlight-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: radial-gradient(
+        420px circle at var(--mx) var(--my),
+        rgba(235, 165, 44, 0.085) 0%,
+        rgba(180, 67, 44, 0.055) 38%,
+        transparent 72%
+    );
+    transition: opacity 280ms var(--ease-smooth);
+}
+
+.spotlight-card:hover::before {
+    opacity: 1;
+}
+
+.spotlight-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================================================================
+   分段切换控件：物理滑移底托（Sliding Pill）
+   ========================================================================== */
+.segmented.has-slider {
+    position: relative;
+    isolation: isolate;
+}
+
+.segmented.has-slider .segmented-thumb {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    bottom: 3px;
+    z-index: 0;
+    border-radius: var(--radius-xs);
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 2px 8px -4px rgba(28, 25, 23, 0.14);
+    pointer-events: none;
+    transform: translate3d(var(--thumb-x, 3px), 0, 0);
+    width: var(--thumb-w, 0px);
+    opacity: 0;
+    transition: transform 280ms var(--ease-expo),
+                width 280ms var(--ease-expo),
+                opacity 160ms ease;
+}
+
+.segmented.has-slider.is-slider-ready .segmented-thumb {
+    opacity: 1;
+}
+
+.segmented.has-slider .segmented-item {
+    position: relative;
+    z-index: 1;
+}
+
+.segmented.has-slider .segmented-item[aria-pressed="true"],
+.segmented.has-slider .segmented-item[aria-selected="true"] {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+/* ==========================================================================
+   章节目录 TOC 流体滑动朱砂指示竖条
+   ========================================================================== */
+.toc-list.has-indicator {
+    position: relative;
+}
+
+.toc-indicator {
+    position: absolute;
+    left: -1.5px;
+    top: 0;
+    width: 2.5px;
+    height: 20px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e95b49 0%, var(--accent) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 0, 0);
+    transition: transform 300ms var(--ease-expo),
+                height 240ms var(--ease-expo),
+                opacity 180ms ease;
+}
+
+.toc-list.has-indicator .toc-link.is-active {
+    border-left-color: transparent;
+}
+
+/* ==========================================================================
+   书页微光装订装饰（复刻并适配自 spring-book2 folio-art）
+   ========================================================================== */
+.folio-ornament {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    margin-top: 22px;
+    opacity: 0.78;
+    pointer-events: none;
+}
+
+.folio-glint {
+    animation: ink-folio-light 14s ease-in-out infinite alternate;
+}
+
+@keyframes ink-folio-light {
+    from {
+        transform: translateX(-45px) skewX(-18deg);
+    }
+    to {
+        transform: translateX(350px) skewX(-18deg);
+    }
+}
+
+/* ==========================================================================
+   入场编排、列表交错浮现、错误轻震与微交互动画
+   ========================================================================== */
+@keyframes ink-rise-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes ink-panel-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes ink-rule-draw {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes ink-shake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-5px, 0, 0); }
+    45% { transform: translate3d(4px, 0, 0); }
+    70% { transform: translate3d(-3px, 0, 0); }
+    88% { transform: translate3d(2px, 0, 0); }
+}
+
+@keyframes ink-pulse-dot {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.82);
+    }
+}
+
+.ink-reveal {
+    animation: ink-rise-in 440ms var(--ease-expo) var(--ink-delay, 0ms) both;
+}
+
+.ink-panel-swap {
+    animation: ink-panel-in 240ms var(--ease-expo) both;
+}
+
+.ink-shake {
+    animation: ink-shake 340ms var(--ease-smooth);
+}
+
+/* 报头出版物墨线首屏自左向右轻描展开 */
+.masthead-ink-line {
+    position: relative;
+}
+
+.masthead-ink-line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1.5px;
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--border-ink) 0%, var(--border-ink) 72%, rgba(180, 67, 44, 0.72) 100%);
+    transform-origin: left center;
+    animation: ink-rule-draw 620ms var(--ease-expo) 80ms both;
+}
+
+/* 标题墨迹下划线舒展微交互 */
+.ink-underline-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1.5px;
+    padding-bottom: 2px;
+    transition: color 180ms var(--ease-smooth),
+                background-size 300ms var(--ease-expo);
+}
+
+.ink-underline-link:hover {
+    background-size: 100% 1.5px;
+}
+
+/* 品牌印章微压质感 */
+.brand-mark {
+    transition: transform 240ms var(--ease-expo),
+                box-shadow 240ms var(--ease-expo),
+                background-color 180ms var(--ease-smooth);
+}
+
+.brand:hover .brand-mark {
+    transform: translateY(-1px) rotate(-3deg);
+    box-shadow: 0 6px 14px -6px rgba(180, 67, 44, 0.48);
+}
+
+/* 响应式适配 */
+@media (max-width: 760px) {
+    .ink-toggle:not([hidden]) {
+        right: 12px;
+        bottom: 12px;
+        min-height: 30px;
+        padding-inline: 11px;
+        font-size: 11px;
+    }
+
+    body.has-ink-motion:not(.login-page) .site-footer {
+        padding-bottom: 56px;
+    }
+}
+
+/* 严格遵循减弱动效无障碍偏好 */
+@media (prefers-reduced-motion: reduce) {
+    .ink-backdrop {
+        transition: none;
+        opacity: 1;
+    }
+
+    .ink-reveal,
+    .ink-panel-swap,
+    .ink-shake,
+    .masthead-ink-line::after,
+    .folio-glint {
+        animation: none !important;
+    }
+
+    .folio-glint {
+        transform: translateX(180px) skewX(-18deg);
+    }
+
+    .segmented.has-slider .segmented-thumb,
+    .toc-indicator,
+    .ink-toggle,
+    .ink-underline-link,
+    .spotlight-card::before {
+        transition-duration: 0.01ms !important;
+    }
+}

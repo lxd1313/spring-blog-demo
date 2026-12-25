@@ -444,12 +444,15 @@
                     const text = codeEl ? codeEl.textContent : pre.textContent;
                     try {
                         await navigator.clipboard.writeText(text || '');
-                        copyBtn.textContent = '已复制';
+                        copyBtn.textContent = '已复制 ✓';
+                        copyBtn.classList.add('is-copied');
                     } catch (e) {
                         copyBtn.textContent = '复制失败';
+                        copyBtn.classList.remove('is-copied');
                     }
                     setTimeout(function () {
                         copyBtn.textContent = '复制';
+                        copyBtn.classList.remove('is-copied');
                     }, 1600);
                 });
 

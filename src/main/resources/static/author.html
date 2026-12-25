@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作者主页 · 墨迹</title>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css?v=20261217">
+    <link rel="stylesheet" href="css/ink-motion.css?v=20261217">
+    <style>
+        .author-main {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 36px 28px 80px;
+        }
+
+        .author-hero {
+            background-color: var(--ink-card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ink-card-border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--ink-card-shadow);
+            padding: 30px 34px;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .author-seal {
+            width: 68px;
+            height: 68px;
+            border-radius: var(--radius-md);
+            background-color: var(--accent);
+            color: var(--ink-inverse);
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .author-info {
+            min-width: 0;
+        }
+
+        .author-name-row {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+        }
+
+        .author-name {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+            font-weight: 700;
+            color: var(--ink-strong);
+            letter-spacing: -0.02em;
+        }
+
+        .author-handle {
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            color: var(--ink-subtle);
+        }
+
+        .author-bio {
+            margin: 10px 0 0;
+            max-width: 60ch;
+            color: var(--ink-muted);
+            line-height: 1.75;
+        }
+
+        .author-stats {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            font-size: var(--text-sm);
+            color: var(--ink-muted);
+        }
+
+        .author-stat strong {
+            color: var(--ink-strong);
+            font-family: var(--font-serif);
+            font-size: 1.08rem;
+            margin-right: 3px;
+        }
+
+        .author-repo {
+            color: var(--link);
+            text-decoration: underline;
+            text-decoration-color: var(--link-underline);
+            text-underline-offset: 3px;
+            word-break: break-all;
+        }
+
+        .author-toolbar {
+            margin-top: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1.5px solid var(--border-ink);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .author-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .author-search {
+            height: 36px;
+            width: 220px;
+            padding: 0 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background-color: var(--surface-card);
+            font-size: var(--text-sm);
+        }
+
+        .author-search:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
+        /* 列表条目 */
+        .author-feed {
+            margin-top: 22px;
+            background-color: var(--ink-card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ink-card-border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--ink-card-shadow);
+            padding: 6px 24px;
+        }
+
+        .author-entry {
+            display: grid;
+            grid-template-columns: 148px minmax(0, 1fr);
+            gap: 28px;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .author-entry:last-child {
+            border-bottom: none;
+        }
+
+        .author-entry-aside {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            font-variant-numeric: tabular-nums;
+            padding-top: 3px;
+        }
+
+        .author-entry-date {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--ink-muted);
+        }
+
+        .author-entry-head {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .author-entry-title {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1.24rem;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--ink-strong);
+        }
+
+        .author-entry-title a {
+            text-decoration: none;
+        }
+
+        .author-entry-title a:hover {
+            color: var(--accent);
+        }
+
+        .author-entry-summary {
+            margin: 8px 0 0;
+            font-size: var(--text-sm);
+            color: var(--ink-muted);
+            line-height: 1.75;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .author-entry-foot {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* 时间线视图 */
+        .timeline-wrap {
+            margin-top: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .timeline-year-card {
+            background-color: var(--ink-card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ink-card-border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--ink-card-shadow);
+            padding: 24px 28px;
+        }
+
+        .timeline-year-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-strong);
+            margin-bottom: 16px;
+        }
+
+        .timeline-year-title {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--ink-strong);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timeline-month {
+            display: grid;
+            grid-template-columns: 76px minmax(0, 1fr);
+            gap: 18px;
+            padding: 10px 0;
+        }
+
+        .timeline-month + .timeline-month {
+            border-top: 1px dashed var(--border);
+        }
+
+        .timeline-month-label {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            color: var(--accent);
+            font-size: var(--text-body);
+            padding-top: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timeline-items {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 4px 0;
+        }
+
+        .timeline-item-main {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            min-width: 0;
+            flex: 1 1 280px;
+            flex-wrap: wrap;
+        }
+
+        .timeline-day {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            flex-shrink: 0;
+        }
+
+        .timeline-link {
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--ink-strong);
+            text-decoration: none;
+        }
+
+        .timeline-link:hover {
+            color: var(--accent);
+        }
+
+        .pagination-bar {
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-info {
+            font-size: var(--text-xs);
+            color: var(--ink-subtle);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pagination-controls {
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background-color: var(--surface-card);
+            color: var(--ink);
+            font-size: var(--text-sm);
+            cursor: pointer;
+        }
+
+        .page-btn.is-active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--ink-inverse);
+            font-weight: 600;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 760px) {
+            .author-main { padding: 24px 16px 64px; }
+            .author-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px 20px; }
+            .author-entry { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            .author-entry-aside { flex-direction: row; flex-wrap: wrap; gap: 6px 12px; }
+            .timeline-month { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            .author-search { width: 100%; }
+        }
+    </style>
+</head>
+<body class="has-ink-motion" data-motion-mode="subtle">
+
+<div class="ink-backdrop" aria-hidden="true"><canvas id="inkField"></canvas></div>
+<button class="ink-toggle" id="motionToggle" type="button" hidden>暂停动效</button>
+
+<header id="siteHeader" class="site-header">
+    <div class="header-inner">
+        <div class="header-left">
+            <a href="blog_list.html" class="brand" aria-label="墨迹首页">
+                <span class="brand-mark" aria-hidden="true">墨</span>
+                <span class="brand-name">墨迹</span>
+            </a>
+            <span class="header-divider" aria-hidden="true"></span>
+            <a href="blog_list.html" class="nav-link">文章档案</a>
+            <a href="archive.html" class="nav-link">时间归档</a>
+        </div>
+        <nav class="header-right" aria-label="主导航">
+            <a id="profileNavBtn" href="profile.html" class="nav-link" hidden>个人中心</a>
+            <a id="writeNavBtn" href="blog_edit.html" class="btn btn-primary" hidden>写文章</a>
+            <a id="loginNavBtn" href="login.html" class="btn btn-outline">登录</a>
+        </nav>
+    </div>
+</header>
+
+<main id="mainContent" class="author-main">
+    <section id="authorHero" class="author-hero spotlight-card ink-reveal" aria-label="作者资料">
+        <div id="authorSeal" class="author-seal" aria-hidden="true">墨</div>
+        <div class="author-info">
+            <div class="author-name-row">
+                <h1 id="authorName" class="author-name">正在读取作者档案...</h1>
+                <span id="authorHandle" class="author-handle"></span>
+            </div>
+            <p id="authorBio" class="author-bio">正在同步公开资料与创作统计...</p>
+            <div class="author-stats tabular">
+                <span class="author-stat"><strong id="statBlogs">0</strong>篇文章</span>
+                <span class="author-stat"><strong id="statViews">0</strong>总阅读</span>
+                <span class="author-stat"><strong id="statWords">0</strong>累计字数</span>
+                <span id="authorJoin">加入于 --</span>
+                <span id="authorRepoWrap"></span>
+            </div>
+        </div>
+        <div id="authorActions"></div>
+    </section>
+
+    <div id="authorToolbar" class="author-toolbar">
+        <div class="segmented" role="tablist" aria-label="作者内容视图切换">
+            <button type="button" class="segmented-item" data-view="list" role="tab" aria-selected="true">文章列表</button>
+            <button type="button" class="segmented-item" data-view="timeline" role="tab" aria-selected="false">创作时间线</button>
+        </div>
+        <div id="listControls" class="author-toolbar-right">
+            <select id="authorSort" class="select-control" aria-label="排序方式">
+                <option value="latest">最新发布</option>
+                <option value="views">最多阅读</option>
+                <option value="updated">最近更新</option>
+            </select>
+            <input id="authorSearch" class="author-search" type="search" placeholder="筛选 TA 的文章..." autocomplete="off">
+        </div>
+    </div>
+
+    <div id="contentRoot" aria-live="polite"></div>
+
+    <nav id="paginationBar" class="pagination-bar" hidden aria-label="作者文章分页">
+        <span id="paginationInfo" class="pagination-info"></span>
+        <div id="paginationControls" class="pagination-controls"></div>
+    </nav>
+</main>
+
+<footer class="site-footer">
+    <span>墨迹 · 作者专栏</span>
+    <a href="archive.html" class="nav-link">浏览全站时间归档 →</a>
+</footer>
+
+<script src="js/api.js?v=20261217"></script>
+<script src="js/ink-motion.js?v=20261217"></script>
+<script>
+    (function () {
+        'use strict';
+
+        const PAGE_SIZE = 6;
+        const headerEl = document.getElementById('siteHeader');
+        const profileNavBtn = document.getElementById('profileNavBtn');
+        const writeNavBtn = document.getElementById('writeNavBtn');
+        const loginNavBtn = document.getElementById('loginNavBtn');
+
+        const authorSeal = document.getElementById('authorSeal');
+        const authorNameEl = document.getElementById('authorName');
+        const authorHandleEl = document.getElementById('authorHandle');
+        const authorBioEl = document.getElementById('authorBio');
+        const statBlogsEl = document.getElementById('statBlogs');
+        const statViewsEl = document.getElementById('statViews');
+        const statWordsEl = document.getElementById('statWords');
+        const authorJoinEl = document.getElementById('authorJoin');
+        const authorRepoWrap = document.getElementById('authorRepoWrap');
+        const authorActions = document.getElementById('authorActions');
+        const authorToolbar = document.getElementById('authorToolbar');
+        const listControls = document.getElementById('listControls');
+        const authorSort = document.getElementById('authorSort');
+        const authorSearch = document.getElementById('authorSearch');
+        const viewButtons = document.querySelectorAll('[data-view]');
+        const contentRoot = document.getElementById('contentRoot');
+        const paginationBar = document.getElementById('paginationBar');
+        const paginationInfo = document.getElementById('paginationInfo');
+        const paginationControls = document.getElementById('paginationControls');
+
+        const eyeIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const arrowIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+
+        let authorId = null;
+        let currentView = 'list';
+        let currentSort = 'latest';
+        let keyword = '';
+        let currentPage = 1;
+        let searchTimer = null;
+
+        Api.bindHeaderScroll(headerEl);
+
+        if (Api.isLogin()) {
+            profileNavBtn.hidden = false;
+            writeNavBtn.hidden = false;
+            loginNavBtn.hidden = true;
+        }
+
+        function showError(title, desc) {
+            authorToolbar.hidden = true;
+            paginationBar.hidden = true;
+            contentRoot.innerHTML = '' +
+                '<div class="state-panel is-error" style="margin-top: 24px;">' +
+                '  <h2 class="state-title">' + Api.escapeHtml(title) + '</h2>' +
+                '  <p class="state-desc">' + Api.escapeHtml(desc) + '</p>' +
+                '  <a href="blog_list.html" class="btn btn-outline">返回文章档案</a>' +
+                '</div>';
+        }
+
+        function renderAuthor(user) {
+            const display = (user.nickname && user.nickname.trim()) || user.userName || '匿名作者';
+            document.title = display + ' 的主页 · 墨迹';
+            authorSeal.textContent = display.charAt(0).toUpperCase();
+            authorNameEl.textContent = display;
+            authorHandleEl.textContent = user.userName ? '@' + user.userName : '';
+            authorBioEl.textContent = (user.bio && user.bio.trim()) || '这位作者很低调，还没有留下个人简介。';
+
+            if (window.InkMotion) {
+                InkMotion.animateCount(statBlogsEl, user.blogCount || 0, 360);
+            } else {
+                statBlogsEl.textContent = String(user.blogCount || 0);
+            }
+            statViewsEl.textContent = Api.formatCount(user.totalViews || 0);
+            statWordsEl.textContent = Api.formatCount(user.totalWords || 0);
+            authorJoinEl.textContent = '加入于 ' + Api.formatDate(user.createTime, false);
+
+            const safeUrl = Api.safeExternalUrl(user.githubUrl);
+            authorRepoWrap.innerHTML = safeUrl
+                ? '代码仓库：<a class="author-repo" href="' + Api.escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + Api.escapeHtml(safeUrl) + '</a>'
+                : '';
+
+            if (Api.isLogin() && Api.isCurrentUser(user.id)) {
+                authorActions.innerHTML = '<a href="profile.html" class="btn btn-outline btn-sm">编辑个人资料</a>';
+            } else {
+                authorActions.innerHTML = '';
+            }
+        }
+
+        function renderEntry(blog) {
+            const detailUrl = Api.DETAIL_PAGE + '?blogId=' + encodeURIComponent(blog.id);
+            const displayTime = blog.createTime || blog.updateTime;
+            const catHtml = blog.categoryId && blog.categoryName
+                ? '<a class="cat-badge" href="blog_list.html?categoryId=' + encodeURIComponent(blog.categoryId) + '">' + Api.escapeHtml(blog.categoryName) + '</a>'
+                : '';
+            const tags = Array.isArray(blog.tags) ? blog.tags : [];
+            const tagsHtml = tags.length
+                ? '<div class="tag-list">' + tags.map(function (t) {
+                    return '<a class="tag-chip" href="blog_list.html?tagId=' + encodeURIComponent(t.id) + '">#' + Api.escapeHtml(t.name) + '</a>';
+                }).join('') + '</div>'
+                : '';
+            const words = Number(blog.wordCount || 0);
+            const mins = Api.estimateMinutes(words);
+
+            return '' +
+                '<article class="author-entry">' +
+                '  <div class="author-entry-aside">' +
+                '    <time class="author-entry-date">' + Api.escapeHtml(Api.formatDate(displayTime, true)) + '</time>' +
+                '    <span class="metric-inline">' + eyeIcon + '<span>' + Api.formatCount(blog.viewCount || 0) + ' 阅读</span></span>' +
+                '    <span>' + words + ' 字 · ' + mins + ' 分钟</span>' +
+                '  </div>' +
+                '  <div>' +
+                '    <div class="author-entry-head">' +
+                catHtml +
+                '      <h2 class="author-entry-title"><a class="ink-underline-link" href="' + detailUrl + '">' + Api.escapeHtml(blog.title) + '</a></h2>' +
+                '    </div>' +
+                '    <p class="author-entry-summary">' + Api.escapeHtml(blog.summary || '暂无文章摘要。') + '</p>' +
+                '    <div class="author-entry-foot">' +
+                (tagsHtml || '<span></span>') +
+                '      <a class="read-link" href="' + detailUrl + '"><span>阅读全文</span>' + arrowIcon + '</a>' +
+                '    </div>' +
+                '  </div>' +
+                '</article>';
+        }
+
+        function renderPagination(pageData) {
+            const total = Number(pageData.total || 0);
+            const pages = Number(pageData.pages || 0);
+            const pageNum = Number(pageData.pageNum || 1);
+            if (total === 0 || pages <= 1) {
+                paginationBar.hidden = true;
+                return;
+            }
+            paginationBar.hidden = false;
+            paginationInfo.textContent = '第 ' + pageNum + ' / ' + pages + ' 页 · 共 ' + total + ' 篇';
+            let html = '<button type="button" class="page-btn" data-page="' + (pageNum - 1) + '"' + (pageData.hasPrev ? '' : ' disabled') + '>上一页</button>';
+            for (let i = 1; i <= pages; i++) {
+                html += '<button type="button" class="page-btn' + (i === pageNum ? ' is-active' : '') + '" data-page="' + i + '">' + i + '</button>';
+            }
+            html += '<button type="button" class="page-btn" data-page="' + (pageNum + 1) + '"' + (pageData.hasNext ? '' : ' disabled') + '>下一页</button>';
+            paginationControls.innerHTML = html;
+        }
+
+        async function loadBlogList() {
+            contentRoot.innerHTML = '<div class="state-panel" style="margin-top: 22px;"><p class="state-desc" style="margin:0;">正在读取文章列表...</p></div>';
+            try {
+                const pageData = await Api.getBlogPage({
+                    pageNum: currentPage,
+                    pageSize: PAGE_SIZE,
+                    authorId: authorId,
+                    sort: currentSort,
+                    keyword: keyword
+                });
+                const records = (pageData && pageData.records) || [];
+                if (records.length === 0) {
+                    paginationBar.hidden = true;
+                    contentRoot.innerHTML = '<div class="state-panel" style="margin-top: 22px;"><h2 class="state-title">暂无匹配文章</h2><p class="state-desc">' + (keyword ? '换个关键词试试看。' : '这位作者尚未公开发布文章。') + '</p></div>';
+                    return;
+                }
+                contentRoot.innerHTML = '<div class="author-feed">' + records.map(renderEntry).join('') + '</div>';
+                if (window.InkMotion) {
+                    InkMotion.revealStagger(contentRoot, '.author-entry', { step: 36, maxDelay: 200 });
+                }
+                renderPagination(pageData);
+            } catch (e) {
+                showError('读取文章列表失败', e.message || '请稍后重试。');
+            }
+        }
+
+        async function loadTimeline() {
+            paginationBar.hidden = true;
+            contentRoot.innerHTML = '<div class="state-panel" style="margin-top: 22px;"><p class="state-desc" style="margin:0;">正在整理创作时间线...</p></div>';
+            try {
+                const archive = await Api.getBlogArchive({ authorId: authorId });
+                const years = (archive && archive.years) || [];
+                if (years.length === 0) {
+                    contentRoot.innerHTML = '<div class="state-panel" style="margin-top: 22px;"><h2 class="state-title">暂无创作记录</h2><p class="state-desc">作者发布文章后，将按年月自动归档于此。</p></div>';
+                    return;
+                }
+                contentRoot.innerHTML = '<div class="timeline-wrap">' + years.map(function (yg) {
+                    const monthsHtml = (yg.months || []).map(function (mg) {
+                        const itemsHtml = (mg.items || []).map(function (item) {
+                            const dayMatch = String(item.createTime || '').match(/^\d{4}-(\d{2}-\d{2})/);
+                            const dayStr = dayMatch ? dayMatch[1] : '--';
+                            const cat = item.categoryId && item.categoryName
+                                ? '<a class="cat-badge" href="blog_list.html?categoryId=' + encodeURIComponent(item.categoryId) + '">' + Api.escapeHtml(item.categoryName) + '</a>'
+                                : '';
+                            return '<li class="timeline-item">' +
+                                '<div class="timeline-item-main">' +
+                                '  <span class="timeline-day">' + Api.escapeHtml(dayStr) + '</span>' +
+                                '  <a class="timeline-link ink-underline-link" href="' + Api.DETAIL_PAGE + '?blogId=' + encodeURIComponent(item.id) + '">' + Api.escapeHtml(item.title) + '</a>' +
+                                cat +
+                                '</div>' +
+                                '<span class="metric-inline" style="font-size: var(--text-xs);">' + eyeIcon + '<span>' + Api.formatCount(item.viewCount || 0) + '</span></span>' +
+                                '</li>';
+                        }).join('');
+                        return '<div class="timeline-month">' +
+                            '<div class="timeline-month-label">' + mg.month + ' 月</div>' +
+                            '<ul class="timeline-items">' + itemsHtml + '</ul>' +
+                            '</div>';
+                    }).join('');
+                    return '<section class="timeline-year-card">' +
+                        '<div class="timeline-year-head">' +
+                        '  <h2 class="timeline-year-title">' + yg.year + ' 年</h2>' +
+                        '  <span class="pagination-info">' + yg.count + ' 篇文章</span>' +
+                        '</div>' +
+                        monthsHtml +
+                        '</section>';
+                }).join('') + '</div>';
+                if (window.InkMotion) {
+                    InkMotion.revealStagger(contentRoot, '.timeline-year-card', { step: 50, maxDelay: 200 });
+                }
+            } catch (e) {
+                showError('读取时间线失败', e.message || '请稍后重试。');
+            }
+        }
+
+        function setView(view) {
+            currentView = view === 'timeline' ? 'timeline' : 'list';
+            viewButtons.forEach(function (btn) {
+                btn.setAttribute('aria-selected', String(btn.dataset.view === currentView));
+            });
+            listControls.hidden = currentView !== 'list';
+            if (currentView === 'timeline') {
+                loadTimeline();
+            } else {
+                loadBlogList();
+            }
+        }
+
+        viewButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (btn.dataset.view !== currentView) {
+                    setView(btn.dataset.view);
+                }
+            });
+        });
+
+        authorSort.addEventListener('change', function () {
+            currentSort = authorSort.value || 'latest';
+            currentPage = 1;
+            loadBlogList();
+        });
+
+        authorSearch.addEventListener('input', function () {
+            keyword = authorSearch.value.trim();
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () {
+                currentPage = 1;
+                loadBlogList();
+            }, 260);
+        });
+
+        paginationControls.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-page]');
+            if (!btn || btn.disabled) {
+                return;
+            }
+            const next = Number(btn.dataset.page);
+            if (!Number.isFinite(next) || next === currentPage) {
+                return;
+            }
+            currentPage = next;
+            loadBlogList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        (async function init() {
+            const rawId = new URLSearchParams(location.search).get('userId');
+            if (!rawId || !/^\d+$/.test(rawId)) {
+                showError('作者链接无效', '缺少有效的作者编号，请从文章列表或详情页进入作者主页。');
+                return;
+            }
+            authorId = Number(rawId);
+            try {
+                const user = await Api.getUserInfo(authorId);
+                renderAuthor(user);
+                const viewParam = new URLSearchParams(location.search).get('view');
+                setView(viewParam === 'timeline' ? 'timeline' : 'list');
+            } catch (e) {
+                showError('未找到该作者', e.message || '该作者账号可能不存在。');
+            }
+        })();
+    })();
+</script>
+</body>
+</html>
